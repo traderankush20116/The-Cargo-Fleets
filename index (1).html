@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cargo Fleets - Maritime Investment & Rewards App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: { colors: { gold: { 300: '#FCE18B', 400: '#F6C84C', 500: '#E5AE2B' } }, fontFamily: { sans: ['Inter', 'sans-serif'] } } } };
+  </script>
+  <style>
+    body { background: #060D1A; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #060D1A inset !important;
+      -webkit-text-fill-color: #F8FAFC !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #FFF3C4 0%, #F6C84C 48%, #D49316 100%);
+      color: #091221;
+      box-shadow: 0 8px 24px rgba(246, 200, 76, 0.28);
+    }
+    .gold-btn:active { transform: scale(0.98); }
+    .tab-idle { background: transparent; color: #CBD5E1; }
+    .fleet-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(165deg, #172E52 0%, #0B182D 100%);
+      border: 1px solid rgba(246, 200, 76, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+    .tile-card {
+      background: linear-gradient(180deg, #10223D 0%, #0A1527 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+    .gold-cert { background: linear-gradient(180deg, #FFF7DC 0%, #F4E3B2 100%); color: #0B1628; border: 2px solid #E5AE2B; }
+    .best-card {
+      border: 1.5px solid rgba(255, 226, 138, 0.95) !important;
+      box-shadow: 0 0 32px rgba(246, 200, 76, 0.28), inset 0 0 22px rgba(246, 200, 76, 0.12);
+    }
+    .best-ribbon {
+      position: absolute; top: 15px; left: -35px; width: 132px; text-align: center;
+      transform: rotate(-38deg);
+      background: linear-gradient(90deg, #9C6304 0%, #FFF8D6 28%, #F6C84C 52%, #FFF8D6 76%, #9C6304 100%);
+      background-size: 220% auto;
+      animation: goldShimmer 2.4s linear infinite;
+      color: #091221; font-size: 9px; font-weight: 900; letter-spacing: 0.16em;
+      padding: 4.5px 0;
+      border-top: 1px solid rgba(255,255,255,0.95);
+      border-bottom: 1px solid rgba(110,66,0,0.9);
+      box-shadow: 0 0 22px rgba(246, 200, 76, 1), 0 4px 12px rgba(0,0,0,0.45);
+    }
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+    .pulse-dot { animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#060D1A]">
+  <div class="w-full max-w-md min-h-screen bg-[#091324] relative flex flex-col border-x border-slate-800/70">
+    <header class="sticky top-0 z-30 bg-[#091324]/95 backdrop-blur border-b border-gold-400/20 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl gold-btn flex items-center justify-center shadow-lg font-black text-lg">⚓</div>
+        <div>
+          <div class="text-base font-extrabold text-white leading-tight tracking-tight">The Cargo <span class="text-gold-400">Fleets</span></div>
+          <div class="text-[11px] text-slate-400">Global Maritime Fleet Plans</div>
+        </div>
+      </div>
+      <div id="hdrActions" class="hidden flex items-center gap-2">
+        <button onclick="toggleAccountPanel('recharge')" class="bg-[#10213A] border border-gold-400/45 px-3.5 py-1.5 rounded-xl text-right leading-tight">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Wallet</div>
+          <div id="hdrBal" class="text-xs font-black text-gold-400">₹0</div>
+        </button>
+        <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-[#10213A] border border-slate-700 text-[11px] font-bold text-slate-300">Logout</button>
+      </div>
+    </header>
+    <section id="authView" class="flex-1 flex flex-col justify-center px-4 py-6">
+      <div class="fleet-card rounded-3xl p-5 mb-4">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-gold-400 bg-gold-400/10 border border-gold-400/30 px-2.5 py-1 rounded-full mb-2">
+          <span class="w-2 h-2 rounded-full bg-gold-400 pulse-dot"></span> Global Maritime Platform
+        </span>
+        <h2 class="text-2xl font-extrabold text-white">Sail Into Daily <span class="text-gold-400">Profits</span></h2>
+        <p class="text-xs text-slate-300 mt-1">Mobile access • Auto daily plan earnings • 10% referral bonus.</p>
+      </div>
+      <form onsubmit="authSubmit(event)" class="tile-card rounded-3xl p-5 space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#060D1A] p-1 rounded-2xl">
+          <button type="button" id="tabReg" onclick="setAuth('register')" class="py-2.5 rounded-xl text-xs font-extrabold gold-btn">Register</button>
+          <button type="button" id="tabLog" onclick="setAuth('login')" class="py-2.5 rounded-xl text-xs font-bold tab-idle">Login</button>
+        </div>
+        <div id="regNameWrap">
+          <input id="authName" type="text" minlength="2" maxlength="60" placeholder="Full Name (e.g. Rahul Sharma)" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
+        </div>
+        <input id="authPhone" type="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
+        <input id="authPass" type="password" required minlength="4" placeholder="Create / Enter password" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
+        <div id="regExtra" class="space-y-3">
+          <input id="authConfirmPass" type="password" minlength="4" placeholder="Confirm password" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
+          <input id="authRef" placeholder="Referral Code (optional)" class="w-full bg-[#060D1A] border border-gold-400/40 rounded-2xl px-4 py-3 text-sm font-bold text-gold-400 uppercase outline-none" />
+        </div>
+        <button class="w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm" id="authBtnText">Register Account</button>
+      </form>
+    </section>
+
+    <main id="appView" class="hidden flex-1 px-4 pt-4 pb-32 space-y-4">
+      <section id="view-home" class="space-y-4">
+        <div class="fleet-card rounded-3xl p-5">
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-300 bg-slate-900/70 border border-slate-700 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span> FLEET LIVE • AUTO PAYOUTS
+          </span>
+          <h2 class="text-2xl font-black text-white mt-3 leading-tight">Own a Share in <span class="text-gold-400">Global Cargo</span></h2>
+          <p class="text-xs text-slate-300 mt-2">Activate any maritime plan for automated daily wallet credits.</p>
+          <div class="flex gap-2 mt-4">
+            <button onclick="switchTab('plans')" class="px-4 py-2.5 rounded-2xl gold-btn text-xs font-extrabold">View Plans</button>
+            <button onclick="toggleAccountPanel('recharge')" class="px-4 py-2.5 rounded-2xl bg-[#10213A] border border-gold-400/40 text-gold-400 text-xs font-extrabold">Recharge</button>
+          </div>
+        </div>
+        <div class="tile-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">Daily Check-In Reward</div>
+            <div class="text-[11px] text-slate-400">Claim ₹20 into your wallet once every day</div>
+          </div>
+          <button id="bonusBtn" onclick="claimDailyBonus()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0">Claim ₹20</button>
+        </div>
+        <div class="tile-card rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold text-white">● LIVE WITHDRAWALS</span></div>
+          <div id="liveFeed" class="space-y-2"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold text-white">Featured Plans</h3><button onclick="switchTab('plans')" class="text-xs font-bold text-gold-400">See All →</button></div>
+          <div id="featuredPlans" class="space-y-3"></div>
+        </div>
+        <div class="space-y-3 pt-1">
+          <h3 class="text-sm font-extrabold text-white">Trusted & Transparent Accreditation Grid</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🏛️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MCA</div><div class="font-bold text-white">Registered Company</div></div>
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🏭</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MSME / Udyam</div><div class="font-bold text-white">Registered Enterprise</div></div>
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">⚖️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MSME / Udyam</div><div class="font-bold text-white">Registered Business</div></div>
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">📄</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">GST</div><div class="font-bold text-white">Registered Business</div></div>
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🚀</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">DPIIT</div><div class="font-bold text-white">Startup India</div></div>
+            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🛡️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">Payment Partner</div><div class="font-bold text-white">Secure Gateway</div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">📜</div><div class="text-[11px] font-black">ISO CERTIFICATION</div><div class="text-[10px] opacity-75">ISO 9001:2015</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ ACTIVE</div></div>
+            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">⚓</div><div class="text-[11px] font-black">TRADE LICENSE</div><div class="text-[10px] opacity-75">Port Operator</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ LICENSED</div></div>
+            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">🏦</div><div class="text-[11px] font-black">ESCROW BANKING</div><div class="text-[10px] opacity-75">Custodial Safeguard</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ BONDED</div></div>
+            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">🛡️</div><div class="text-[11px] font-black">LIQUIDITY RESERVE</div><div class="text-[10px] opacity-75">Distribution Safe</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ VERIFIED</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-plans" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-2 bg-[#060D1A] p-1 rounded-2xl">
+          <button id="pTabStd" onclick="setPlanGroup('std')" class="py-2 rounded-xl text-xs font-extrabold gold-btn">Plans</button>
+          <button id="pTabVip" onclick="setPlanGroup('vip')" class="py-2 rounded-xl text-xs font-bold text-slate-300">VIP Plans</button>
+        </div>
+        <div id="plansList" class="space-y-3"></div>
+      </section>
+
+      <section id="view-team" class="hidden space-y-3">
+        <div class="tile-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-gold-400">10% Referral Team</h3>
+          <input id="refOut" readonly class="w-full bg-[#060D1A] border border-gold-400/30 rounded-xl px-3 py-2.5 text-xs text-gold-400" />
+          <button onclick="copyRef()" class="w-full py-2.5 rounded-xl bg-[#10213A] border border-gold-400/30 text-xs font-bold text-white">Copy Referral Link</button>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-[#060D1A] rounded-2xl p-3 text-center"><div class="text-[11px] text-slate-400">Referrals</div><div id="refCnt" class="text-base font-extrabold">0</div></div>
+            <div class="bg-[#060D1A] rounded-2xl p-3 text-center"><div class="text-[11px] text-slate-400">10% Earnings</div><div id="refEarn" class="text-base font-extrabold text-gold-400">₹0</div></div>
+          </div>
+        </div>
+      </section>
+      <section id="view-account" class="hidden space-y-4">
+        <div class="fleet-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-slate-300">Registered Member</div>
+              <div id="accName" class="text-sm font-extrabold text-gold-400">Member</div>
+              <div id="accMobile" class="text-lg font-black text-white">+91 —</div>
+            </div>
+            <div class="text-right"><div class="text-[11px] text-slate-300">Wallet</div><div id="accBal" class="text-lg font-black text-gold-400">₹0</div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gold-400/15 text-center">
+            <div class="bg-[#060D1A]/70 rounded-xl py-2 px-3"><div class="text-[10px] text-slate-400">Total Recharge</div><div id="accTotalRech" class="text-sm font-extrabold text-emerald-400">₹0</div></div>
+            <div class="bg-[#060D1A]/70 rounded-xl py-2 px-3"><div class="text-[10px] text-slate-400">Total Withdrawal</div><div id="accTotalWd" class="text-sm font-extrabold text-gold-400">₹0</div></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="accBtnRecharge" onclick="toggleAccountPanel('recharge')" class="py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold">Recharge</button>
+          <button id="accBtnWithdraw" onclick="toggleAccountPanel('withdraw')" class="py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold">Withdraw</button>
+        </div>
+        <div id="accRecharge" class="hidden tile-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-gold-400 tracking-wide">DIRECT UPI GATEWAY</h3>
+          <input id="gwAmt" type="number" value="450" oninput="refreshQr()" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+          <div class="bg-[#060D1A] border border-gold-400/25 rounded-2xl p-3.5 text-center space-y-2.5">
+            <img id="gwQr" alt="QR" class="w-36 h-36 mx-auto bg-white p-1.5 rounded-xl" />
+            <button type="button" onclick="copyUpi()" class="w-full py-2.5 rounded-xl bg-[#10213A] border border-gold-400/35 text-xs font-bold text-white">Copy UPI ID</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="payApp('phonepe')" class="p-2.5 rounded-xl bg-[#3b1d7a] text-left text-xs font-extrabold text-white">PhonePe<br><span class="text-[10px] opacity-80">Instant</span></button>
+            <button type="button" onclick="payApp('gpay')" class="p-2.5 rounded-xl bg-[#16324f] text-left text-xs font-extrabold text-white">Google Pay<br><span class="text-[10px] opacity-80">Instant</span></button>
+            <button type="button" onclick="payApp('paytm')" class="p-2.5 rounded-xl bg-[#0f2c59] text-left text-xs font-extrabold text-white">Paytm<br><span class="text-[10px] opacity-80">Instant</span></button>
+            <button type="button" onclick="payApp('bhim')" class="p-2.5 rounded-xl bg-[#183a34] text-left text-xs font-extrabold text-white">BHIM UPI<br><span class="text-[10px] opacity-80">Instant</span></button>
+          </div>
+          <button type="button" onclick="payApp('other')" class="w-full p-2.5 rounded-xl bg-[#10213A] border border-gold-400/30 text-xs font-extrabold text-white">Pay via Other UPI Apps</button>
+          <input id="gwUtr" type="text" inputmode="numeric" maxlength="12" placeholder="12-Digit Bank UTR / Reference No." class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white outline-none" />
+          <input id="gwShot" type="file" accept="image/*" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gold-400/20 file:text-gold-300 file:font-bold" />
+          <button type="button" id="btnSubmitProof" onclick="submitProof()" class="w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm">Submit Recharge Proof</button>
+        </div>
+        <div id="accWithdraw" class="hidden tile-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-gold-400">Bank Details</h3>
+          <input id="bankHolder" placeholder="Account Holder Name" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="bankAcc" placeholder="Account Number" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="bankIfsc" placeholder="IFSC Code" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase outline-none" />
+          <input id="bankUpi" placeholder="UPI ID (optional)" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="wdAmt" type="number" placeholder="Withdrawal amount" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+          <button onclick="doWithdraw()" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Save & Request Withdrawal</button>
+          <p id="wdNote" class="text-[11px] text-slate-400 text-center pt-0.5"></p>
+        </div>
+        <div id="accPlansBox" class="tile-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold text-gold-400">Active Plans</h3><span id="accActiveCount" class="text-[11px] text-slate-400">0 Active</span></div>
+          <div id="activePlansList" class="space-y-2"></div>
+        </div>
+        <div id="accTxBox" class="tile-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-gold-400">Recent Deposits & Withdrawals</h3>
+          <div id="txHistoryList" class="space-y-2"></div>
+        </div>
+        <button onclick="logout()" class="w-full py-3 rounded-2xl bg-rose-600/20 border border-rose-500/40 text-rose-300 font-extrabold text-sm">Log Out</button>
+      </section>
+    </main>
+
+    <nav id="botNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#07101E]/95 backdrop-blur border-t border-slate-800 px-2 py-2 grid grid-cols-4 items-center z-30">
+      <button data-t="home" onclick="switchTab('home')" class="nb flex flex-col items-center gap-0.5 text-[11px] font-bold text-gold-400"><span>🏠</span><span>Home</span></button>
+      <button data-t="plans" onclick="switchTab('plans')" class="nb flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-400"><span>📦</span><span>Plans</span></button>
+      <button data-t="team" onclick="switchTab('team')" class="nb flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-400"><span>👥</span><span>Team</span></button>
+      <button data-t="account" onclick="switchTab('account')" class="nb flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-400"><span>👤</span><span>Account</span></button>
+    </nav>
+
+    <a id="csFab" href="https://wa.me/918416887195" target="_blank" rel="noopener" aria-label="WhatsApp Customer Support" class="fixed right-3 bottom-16 z-40 w-12 h-12 rounded-full gold-btn shadow-2xl flex items-center justify-center text-lg border border-white/40">🎧</a>
+
+    <div id="noticeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="fleet-card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-2">
+          <div><div class="text-[10px] font-bold uppercase tracking-widest text-gold-400">Official Notice</div><h3 class="text-lg font-black text-white mt-0.5">Welcome to The Cargo Fleets</h3></div>
+          <button onclick="closeNotice()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+        </div>
+        <div class="space-y-2 text-xs text-slate-200 bg-[#071122] border border-slate-800 rounded-2xl p-3.5">
+          <div>✓ Active plan earnings credit automatically to wallet daily.</div>
+          <div>✓ Claim ₹20 daily check-in reward from Home.</div>
+          <div>✓ 24/7 customer support available for assistance.</div>
+        </div>
+        <a id="waChan" href="https://whatsapp.com/channel/0029Vb9uEU83GJOutyq6wH2m" target="_blank" rel="noopener" class="block w-full py-2.5 rounded-xl bg-emerald-600 text-white text-center text-xs font-extrabold">Join Official WhatsApp Channel</a>
+        <button onclick="closeNotice()" class="w-full py-2.5 rounded-xl gold-btn text-xs font-extrabold">Continue</button>
+      </div>
+    </div>
+
+    <div id="vipModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="fleet-card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl text-center">
+        <div class="text-3xl">👑</div>
+        <h3 class="text-base font-black text-white">Activate Any VIP Plan</h3>
+        <p class="text-xs text-slate-300">Your current plan is active. Activate any VIP Plan for 100% withdrawal assurance.</p>
+        <div class="space-y-2">
+          <button onclick="closeVipModal(); planGroup='vip'; renderPlans(); switchTab('plans');" class="w-full py-2.5 rounded-xl gold-btn text-xs font-extrabold">View VIP Plans</button>
+          <button onclick="closeVipModal()" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-full bg-gold-400 text-[#091221] text-xs font-extrabold shadow-xl text-center"></div>
+  </div>
+    <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getDatabase, ref, set, get, update, onValue, push } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+    const CFG = {
+      name: 'The Cargo Fleets',
+      upis: ['ankush.collections@ptaxis'],
+      waChannel: 'https://whatsapp.com/channel/0029Vb9uEU83GJOutyq6wH2m',
+      csWa: 'https://wa.me/918416887195',
+      firebase: {
+        apiKey: 'AIzaSyCaZ9iikFolw78VhGsJoacuXvIomIvp_Tc',
+        authDomain: 'the-cargo-fleets-f5c48.firebaseapp.com',
+        databaseURL: 'https://the-cargo-fleets-f5c48-default-rtdb.firebaseio.com',
+        projectId: 'the-cargo-fleets-f5c48'
+      },
+      tgBotToken: '9196942711:AAGIAQGBXar_kISbPdrPQv2Oz2E5TCOzpFI',
+      tgChatId: '6878618318',
+      tgPollMs: 3500
+    };
+
+    const app = initializeApp(CFG.firebase);
+    const rtdb = getDatabase(app);
+
+    const PLANS = {
+      std: [
+        { id: 's1', name: 'Plan 1', sub: 'Starter Cargo', price: 450, daily: 250, days: 7, vip: false, best: false },
+        { id: 's2', name: 'Plan 2', sub: 'Express Haul', price: 700, daily: 450, days: 7, vip: false, best: true },
+        { id: 's3', name: 'Plan 3', sub: 'Pro Carrier', price: 900, daily: 600, days: 7, vip: false, best: false },
+        { id: 's4', name: 'Plan 4', sub: 'Scale Transport', price: 1200, daily: 750, days: 7, vip: false, best: false }
+      ],
+      vip: [
+        { id: 'v1', name: 'VIP Plan 1', sub: 'VIP Gold Fleet', price: 1500, daily: 900, days: 7, vip: true, best: false },
+        { id: 'v2', name: 'VIP Plan 2', sub: 'VIP Platinum Cargo', price: 2400, daily: 1450, days: 7, vip: true, best: false },
+        { id: 'v3', name: 'VIP Plan 3', sub: 'VIP Sovereign Logistics', price: 3000, daily: 1800, days: 7, vip: true, best: false }
+      ]
+    };
+    const FEED = [{ u: '97****7886', a: '₹3,500', t: 'Just now' }, { u: '96****7698', a: '₹500', t: 'Just now' }, { u: '98****2145', a: '₹1,350', t: '1m ago' }];
+    let mode = 'register', planGroup = 'std', activePanel = null, fi = 0, unsubUser = null, unsubTx = null, tgOffset = 0, tgBusy = false;
+    const SESSION_KEY = 'cargo_fleets_session_v1';
+    const emptyUser = (phone = null) => ({
+      fullName: '', phone, pass: '', bal: 0, totalRecharge: 0, totalWithdraw: 0,
+      refBy: '', refCnt: 0, refEarn: 0, lastBonusDay: '', activePlans: [],
+      bank: { holder: '', acc: '', ifsc: '', upi: '' }, createdAt: Date.now()
+    });
+    let db = emptyUser(localStorage.getItem(SESSION_KEY) || null);
+    let txList = [];
+
+    function playBonusSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [
+          { freq: 880, start: 0, dur: 0.14, gain: 0.14 },
+          { freq: 1174.66, start: 0.09, dur: 0.18, gain: 0.16 },
+          { freq: 1567.98, start: 0.18, dur: 0.32, gain: 0.14 }
+        ];
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const vol = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          vol.gain.setValueAtTime(0.0001, now + n.start);
+          vol.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.02);
+          vol.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+          osc.connect(vol);
+          vol.connect(ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+      } catch (_) {}
+    }
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const daysBetween = (a, b) => Math.max(0, Math.floor((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000));
+    function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => e.classList.add('hidden'), 3200); }
+
+    async function saveCloud() {
+      render();
+      if (!db.phone) return;
+      await set(ref(rtdb, `users/${db.phone}`), { ...db, updatedAt: Date.now() });
+    }
+
+    function bindUserListeners(phone) {
+      if (unsubUser) unsubUser();
+      if (unsubTx) unsubTx();
+      unsubUser = onValue(ref(rtdb, `users/${phone}`), (snap) => {
+        if (!snap.exists()) return;
+        db = { ...emptyUser(phone), ...snap.val() };
+        processAutoDailyEarnings(false);
+        render();
+      });
+      unsubTx = onValue(ref(rtdb, 'requests'), (snap) => {
+        const raw = snap.val() || {};
+        txList = Object.entries(raw)
+          .map(([id, v]) => ({ id, ...v }))
+          .filter(x => x.phone === phone)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderTxHistory();
+      });
+    }
+
+    function setAuth(m) {
+      mode = m;
+      const isReg = m === 'register';
+      document.getElementById('tabReg').className = isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
+      document.getElementById('tabLog').className = !isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
+      document.getElementById('regNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('regExtra').classList.toggle('hidden', !isReg);
+      document.getElementById('authName').required = isReg;
+      document.getElementById('authConfirmPass').required = isReg;
+      document.getElementById('authBtnText').textContent = isReg ? 'Register Account' : 'Login';
+    }
+
+    window.setAuth = setAuth;
+    window.authSubmit = async function(e) {
+      e.preventDefault();
+      try {
+        const fullName = document.getElementById('authName').value.trim();
+        const phone = document.getElementById('authPhone').value.trim();
+        const pass = document.getElementById('authPass').value;
+        if (!/^[0-9]{10}$/.test(phone)) return toast('Enter 10-digit mobile number');
+
+        const userRef = ref(rtdb, `users/${phone}`);
+        const snap = await get(userRef);
+
+        if (mode === 'register') {
+          if (fullName.length < 2) return toast('Enter your full name');
+          if (pass !== document.getElementById('authConfirmPass').value) return toast('Passwords do not match');
+          if (snap.exists()) return toast('Number already registered. Please Login.');
+          const refBy = document.getElementById('authRef').value.trim().toUpperCase();
+          db = { ...emptyUser(phone), fullName, pass, refBy };
+          await set(userRef, db);
+          localStorage.setItem(SESSION_KEY, phone);
+          bindUserListeners(phone);
+          await sendTelegramAlert({ type: 'signup', fullName, phone, refBy });
+          openNotice();
+        } else {
+          if (!snap.exists()) return toast('Account not found. Please Register.');
+          const cloudUser = snap.val();
+          if (cloudUser.pass !== pass) return toast('Wrong password');
+          db = { ...emptyUser(phone), ...cloudUser };
+          localStorage.setItem(SESSION_KEY, phone);
+          bindUserListeners(phone);
+          processAutoDailyEarnings(true);
+          openNotice();
+        }
+      } catch (err) {
+        toast('Error: ' + (err?.message || 'Check Firebase rules/internet'));
+      }
+    };
+
+    window.logout = function() {
+      if (unsubUser) unsubUser();
+      if (unsubTx) unsubTx();
+      localStorage.removeItem(SESSION_KEY);
+      db = emptyUser(null);
+      activePanel = null;
+      render();
+    };
+
+    async function sendTelegramAlert(payload) {
+      if (!CFG.tgBotToken || !CFG.tgChatId) return;
+      const now = new Date();
+      const text = payload.type === 'signup'
+        ? `🆕 <b>NEW SIGN UP ALERT - ${CFG.name.toUpperCase()}</b>\n\n👤 Name: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n📅 Date: ${todayKey()}\n⏰ Time: ${now.toLocaleTimeString('en-IN')}`
+        : payload.type === 'deposit'
+        ? `💳 <b>NEW DEPOSIT REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🔢 UTR No: ${payload.utr}\n🏦 UPI ID: ${payload.upiId}\n🆔 ID: <code>${payload.reqId}</code>`
+        : `💸 <b>NEW WITHDRAWAL REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🏦 Holder: ${payload.bank.holder}\n💳 Acc/UPI: ${payload.bank.acc || payload.bank.upi}\n🏛️ IFSC: ${payload.bank.ifsc || '-'}\n🆔 ID: <code>${payload.reqId}</code>`;
+
+      const replyMarkup = payload.reqId ? {
+        inline_keyboard: [[
+          { text: payload.type === 'deposit' ? '✅ Approve Deposit' : '✅ Approve Withdrawal', callback_data: `approve:${payload.reqId}` },
+          { text: payload.type === 'deposit' ? '❌ Reject Deposit' : '❌ Reject Withdrawal', callback_data: `reject:${payload.reqId}` }
+        ]]
+      } : undefined;
+
+      if (payload.type === 'deposit' && payload.photoFile) {
+        const fd = new FormData();
+        fd.append('chat_id', CFG.tgChatId);
+        fd.append('photo', payload.photoFile, payload.photoFile.name || 'payment.jpg');
+        fd.append('caption', text);
+        fd.append('parse_mode', 'HTML');
+        if (replyMarkup) fd.append('reply_markup', JSON.stringify(replyMarkup));
+        const res = await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/sendPhoto`, { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.description || 'Telegram sendPhoto failed');
+      } else {
+        const res = await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/sendMessage`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: CFG.tgChatId, text, parse_mode: 'HTML', reply_markup: replyMarkup })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.description || 'Telegram sendMessage failed');
+      }
+    }
+    async function lockTelegramButtons(message, statusLabel) {
+      if (!message?.chat?.id || !message?.message_id) return;
+      const base = { chat_id: message.chat.id, message_id: message.message_id, reply_markup: { inline_keyboard: [] } };
+      if (message.caption) {
+        await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/editMessageCaption`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...base, caption: `${message.caption}\n\n<b>Status: ${statusLabel}</b>`, parse_mode: 'HTML' })
+        }).catch(() => {});
+      } else if (message.text) {
+        await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/editMessageText`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...base, text: `${message.text}\n\n<b>Status: ${statusLabel}</b>`, parse_mode: 'HTML' })
+        }).catch(() => {});
+      }
+    }
+
+    async function pollTelegramCallbacks() {
+      if (!CFG.tgBotToken || !CFG.tgChatId || tgBusy) return;
+      tgBusy = true;
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/getUpdates?offset=${tgOffset}&timeout=0&allowed_updates=${encodeURIComponent(JSON.stringify(['callback_query']))}`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.result)) return;
+        for (const upd of data.result) {
+          tgOffset = Math.max(tgOffset, upd.update_id + 1);
+          const cb = upd.callback_query;
+          if (!cb?.data) continue;
+          const [action, reqId] = String(cb.data).split(':');
+          if (!reqId || (action !== 'approve' && action !== 'reject')) continue;
+
+          const reqSnap = await get(ref(rtdb, `requests/${reqId}`));
+          const item = reqSnap.val();
+          if (!item || item.status !== 'pending') {
+            await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/answerCallbackQuery`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ callback_query_id: cb.id, text: 'Already processed' })
+            }).catch(() => {});
+            continue;
+          }
+
+          const uSnap = await get(ref(rtdb, `users/${item.phone}`));
+          const u = uSnap.val() || {};
+          const nextStatus = action === 'approve' ? 'approved' : 'rejected';
+          const amt = Number(item.amount || 0);
+
+          if (item.type === 'deposit' && action === 'approve') {
+            await update(ref(rtdb, `users/${item.phone}`), {
+              bal: Number(u.bal || 0) + amt,
+              totalRecharge: Number(u.totalRecharge || 0) + amt
+            });
+          } else if (item.type === 'withdraw') {
+            if (action === 'approve') {
+              await update(ref(rtdb, `users/${item.phone}`), { totalWithdraw: Number(u.totalWithdraw || 0) + amt });
+            } else {
+              await update(ref(rtdb, `users/${item.phone}`), { bal: Number(u.bal || 0) + amt });
+            }
+          }
+
+          await update(ref(rtdb, `requests/${reqId}`), { status: nextStatus, processedAt: Date.now() });
+          await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/answerCallbackQuery`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ callback_query_id: cb.id, text: `Marked ${nextStatus.toUpperCase()}` })
+          }).catch(() => {});
+          await lockTelegramButtons(cb.message, nextStatus.toUpperCase());
+        }
+      } catch (err) {
+        console.warn('Telegram poll error:', err);
+      } finally {
+        tgBusy = false;
+      }
+    }
+
+    window.submitProof = async function() {
+      const utr = document.getElementById('gwUtr').value.trim();
+      const amt = Number(document.getElementById('gwAmt').value || 0);
+      const file = document.getElementById('gwShot').files?.[0];
+      if (!db.phone) return toast('Please login first');
+      if (amt <= 0) return toast('Enter valid amount');
+      if (!/^\d{12}$/.test(utr)) return toast('Enter valid 12-digit UTR');
+      if (!file) return toast('Upload payment screenshot');
+
+      const btn = document.getElementById('btnSubmitProof');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const reqRef = push(ref(rtdb, 'requests'));
+        const reqId = reqRef.key;
+        const upiId = curUpi();
+        const payload = { reqId, type: 'deposit', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, utr, upiId, createdAt: Date.now() };
+        await set(reqRef, payload);
+        await sendTelegramAlert({ ...payload, photoFile: file });
+        document.getElementById('gwUtr').value = '';
+        document.getElementById('gwShot').value = '';
+        toast('Deposit proof sent to Telegram!');
+      } catch (err) {
+        toast('Submit failed: ' + (err?.message || 'Check internet/Firebase rules'));
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit Recharge Proof';
+      }
+    };
+
+    window.doWithdraw = async function() {
+      const bank = {
+        holder: document.getElementById('bankHolder').value.trim(),
+        acc: document.getElementById('bankAcc').value.trim(),
+        ifsc: document.getElementById('bankIfsc').value.trim().toUpperCase(),
+        upi: document.getElementById('bankUpi').value.trim()
+      };
+      const amt = Number(document.getElementById('wdAmt').value || 0);
+      if (!db.activePlans.length) return toast('Activate any plan to enable withdrawals.');
+      if (!db.activePlans.some(p => p.vip)) { openVipModal(); return; }
+      if (!bank.acc && !bank.upi) return toast('Enter bank account or UPI ID');
+      if (amt < 200) return toast('Minimum withdrawal is ₹200');
+      if (amt > db.bal) return toast('Insufficient balance');
+
+      const prevBal = db.bal;
+      let reqRef = null;
+      try {
+        db.bank = bank;
+        db.bal -= amt;
+        await saveCloud();
+
+        reqRef = push(ref(rtdb, 'requests'));
+        const reqId = reqRef.key;
+        const payload = { reqId, type: 'withdraw', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, bank, createdAt: Date.now() };
+        await set(reqRef, payload);
+        await sendTelegramAlert(payload);
+        toast(`Withdrawal ₹${amt} sent for approval`);
+      } catch (err) {
+        db.bal = prevBal;
+        await saveCloud().catch(() => {});
+        if (reqRef) await update(ref(rtdb, `requests/${reqRef.key}`), { status: 'failed' }).catch(() => {});
+        toast('Withdraw failed (balance restored): ' + (err?.message || 'Try again'));
+      }
+    };
+    function processAutoDailyEarnings(shouldSave) {
+      if (!db.phone || !db.activePlans.length) return;
+      const td = todayKey(); let credited = 0;
+      db.activePlans.forEach(p => {
+        if (p.daysLeft <= 0) return;
+        const d = Math.min(p.daysLeft, daysBetween(p.lastCreditDay || td, td));
+        if (d > 0) { credited += d * p.daily; db.bal += d * p.daily; p.daysLeft -= d; p.lastCreditDay = td; }
+      });
+      if (credited > 0) { if (shouldSave) saveCloud(); toast(`₹${credited} auto-credited from active plan(s)`); }
+    }
+
+    window.openNotice = () => document.getElementById('noticeModal').classList.remove('hidden');
+    window.closeNotice = () => document.getElementById('noticeModal').classList.add('hidden');
+    window.openVipModal = () => document.getElementById('vipModal').classList.remove('hidden');
+    window.closeVipModal = () => document.getElementById('vipModal').classList.add('hidden');
+    window.switchTab = (t) => { ['home', 'plans', 'team', 'account'].forEach(k => document.getElementById('view-' + k).classList.toggle('hidden', k !== t)); document.querySelectorAll('.nb').forEach(b => b.className = b.dataset.t === t ? 'nb flex flex-col items-center gap-0.5 text-[11px] font-bold text-gold-400' : 'nb flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-400'); renderPanelsSync(); };
+    window.toggleAccountPanel = (panel) => {
+      if (panel === 'withdraw' && db.activePlans.length && !db.activePlans.some(p => p.vip)) { openVipModal(); return; }
+      switchTab('account'); activePanel = activePanel === panel ? null : panel; renderPanelsSync();
+      if (activePanel === 'recharge') refreshQr();
+    };
+    function renderPanelsSync() {
+      const rOpen = activePanel === 'recharge', wOpen = activePanel === 'withdraw';
+      document.getElementById('accRecharge').classList.toggle('hidden', !rOpen);
+      document.getElementById('accWithdraw').classList.toggle('hidden', !wOpen);
+      document.getElementById('accPlansBox').classList.toggle('hidden', rOpen || wOpen);
+      document.getElementById('accTxBox').classList.toggle('hidden', rOpen || wOpen);
+      document.getElementById('accBtnRecharge').className = rOpen ? 'py-3 rounded-xl gold-btn text-xs font-extrabold' : 'py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold';
+      document.getElementById('accBtnWithdraw').className = wOpen ? 'py-3 rounded-xl gold-btn text-xs font-extrabold' : 'py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold';
+    }
+    window.setPlanGroup = (g) => { planGroup = g; renderPlans(); };
+    window.claimDailyBonus = async () => {
+      const td = todayKey();
+      if (db.lastBonusDay === td) return toast('Today ₹20 bonus already claimed');
+      db.lastBonusDay = td;
+      db.bal += 20;
+      playBonusSound();
+      await saveCloud();
+      toast('₹20 Daily Bonus added');
+    };
+    function curUpi() { return CFG.upis[Math.floor(Date.now() / 60000) % CFG.upis.length]; }
+    function upiUri(app, amt) { const pa = encodeURIComponent(curUpi()), pn = encodeURIComponent(CFG.name), am = encodeURIComponent(amt || 0), b = `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`; return ({ phonepe: `phonepe://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`, gpay: `tez://upi/pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`, paytm: `paytmmp://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`, bhim: `bhim://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR`, other: b })[app] || b; }
+    window.refreshQr = () => { const amt = Number(document.getElementById('gwAmt').value || 0); document.getElementById('gwQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri('other', amt))}`; };
+    window.payApp = (app) => { const amt = Number(document.getElementById('gwAmt').value || 0); if (amt <= 0) return toast('Enter amount'); window.location.href = upiUri(app, amt); };
+    window.copyUpi = () => { navigator.clipboard?.writeText(curUpi()); toast('UPI ID copied'); };
+    window.buyPlan = async (group, id) => {
+      const p = PLANS[group].find(x => x.id === id); if (!p) return;
+      if (db.bal < p.price) { document.getElementById('gwAmt').value = p.price; activePanel = null; toggleAccountPanel('recharge'); return toast(`Recharge ₹${p.price} to activate ${p.name}`); }
+      db.bal -= p.price;
+      db.activePlans.push({ uid: Date.now() + '_' + id, name: p.name, daily: p.daily, daysLeft: p.days, vip: p.vip, lastCreditDay: todayKey() });
+      await saveCloud(); toast(`${p.name} activated`);
+    };
+    window.copyRef = () => { const e = document.getElementById('refOut'); e.select(); navigator.clipboard?.writeText(e.value); toast('Link copied'); };
+
+    function cardHtml(g, p) {
+      const total = p.daily * p.days;
+      return `<div class="fleet-card ${p.best ? 'best-card' : ''} rounded-3xl p-4 space-y-3">${p.best ? '<div class="best-ribbon">★ BEST ★</div>' : ''}<div class="flex justify-between items-start ${p.best ? 'pl-8' : ''}"><div class="${p.best ? 'pl-1' : ''}"><div class="text-sm font-extrabold ${p.best ? 'text-gold-300' : 'text-white'}">${p.name}</div><div class="text-[11px] text-slate-400">${p.sub}</div></div><div class="text-lg font-black text-gold-400">₹${p.price.toLocaleString()}</div></div><div class="grid grid-cols-3 gap-2 bg-[#081324] rounded-2xl p-3 text-center text-[11px]"><div><div class="text-slate-400">Daily</div><div class="font-extrabold text-emerald-400">₹${p.daily}</div></div><div><div class="text-slate-400">Days</div><div class="font-extrabold text-white">${p.days}</div></div><div><div class="text-slate-400">Total</div><div class="font-extrabold text-gold-400">₹${total.toLocaleString()}</div></div></div><button onclick="buyPlan('${g}','${p.id}')" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-extrabold">Activate now</button></div>`;
+    }
+    function renderPlans() {
+      document.getElementById('pTabStd').className = planGroup === 'std' ? 'py-2 rounded-xl text-xs font-extrabold gold-btn' : 'py-2 rounded-xl text-xs font-bold text-slate-300';
+      document.getElementById('pTabVip').className = planGroup === 'vip' ? 'py-2 rounded-xl text-xs font-extrabold gold-btn' : 'py-2 rounded-xl text-xs font-bold text-slate-300';
+      document.getElementById('plansList').innerHTML = PLANS[planGroup].map(p => cardHtml(planGroup, p)).join('');
+      document.getElementById('featuredPlans').innerHTML = PLANS.std.slice(0, 2).map(p => cardHtml('std', p)).join('');
+    }
+    function renderFeed() { document.getElementById('liveFeed').innerHTML = [0, 1].map(i => { const x = FEED[(fi + i) % FEED.length]; return `<div class="bg-[#091426] border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between text-xs"><div><span class="text-emerald-400 mr-1.5">●</span><b>${x.u}</b> <span class="text-slate-400">withdrew</span></div><div><b class="text-gold-400 mr-2">${x.a}</b><span class="text-slate-400">${x.t}</span></div></div>`; }).join(''); fi++; }
+    function renderTxHistory() {
+      const el = document.getElementById('txHistoryList');
+      if (!el) return;
+      el.innerHTML = txList.length ? txList.slice(0, 8).map(t => {
+        const badge = t.status === 'approved' ? 'bg-emerald-500/15 text-emerald-400' : t.status === 'rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-300';
+        return `<div class="bg-[#060D1A] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold text-white uppercase">${t.type} • ₹${Number(t.amount).toLocaleString()}</div><div class="text-[10px] text-slate-400">${t.utr ? 'UTR: ' + t.utr : 'Bank/UPI'}</div></div><span class="px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase ${badge}">${t.status}</span></div>`;
+      }).join('') : '<div class="text-xs text-slate-400">No requests yet.</div>';
+    }
+    function render() {
+      const ok = Boolean(db.phone);
+      document.getElementById('authView').classList.toggle('hidden', ok); document.getElementById('appView').classList.toggle('hidden', !ok); document.getElementById('botNav').classList.toggle('hidden', !ok); document.getElementById('hdrActions').classList.toggle('hidden', !ok);
+      document.getElementById('hdrBal').textContent = '₹' + (db.bal || 0); document.getElementById('accBal').textContent = '₹' + (db.bal || 0);
+      document.getElementById('accTotalRech').textContent = '₹' + (db.totalRecharge || 0); document.getElementById('accTotalWd').textContent = '₹' + (db.totalWithdraw || 0);
+      document.getElementById('accName').textContent = db.fullName || 'Member';
+      document.getElementById('accMobile').textContent = db.phone ? '+91 ' + db.phone : '+91 —';
+      document.getElementById('accActiveCount').textContent = (db.activePlans?.length || 0) + ' Active';
+      document.getElementById('bonusBtn').textContent = db.lastBonusDay === todayKey() ? 'Claimed ✓' : 'Claim ₹20';
+      document.getElementById('wdNote').textContent = db.activePlans?.length ? 'Activate any VIP Plan for 100% withdrawal assurance.' : 'Activate any plan to enable withdrawals.';
+      document.getElementById('refCnt').textContent = db.refCnt || 0; document.getElementById('refEarn').textContent = '₹' + (db.refEarn || 0);
+      document.getElementById('refOut').value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(db.phone || 'FLEET10')}`;
+      document.getElementById('bankHolder').value = db.bank?.holder || ''; document.getElementById('bankAcc').value = db.bank?.acc || '';
+      document.getElementById('bankIfsc').value = db.bank?.ifsc || ''; document.getElementById('bankUpi').value = db.bank?.upi || '';
+      document.getElementById('waChan').href = CFG.waChannel; document.getElementById('csFab').href = CFG.csWa;
+      document.getElementById('activePlansList').innerHTML = db.activePlans?.length ? db.activePlans.map(a => `<div class="bg-[#060D1A] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold text-gold-400">${a.name}</div><div class="text-slate-400">Daily ₹${a.daily} • ${a.daysLeft}d remaining</div></div><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${a.daysLeft > 0 ? 'Auto-Credit' : 'Completed'}</span></div>`).join('') : '<div class="text-xs text-slate-400">No active plans yet.</div>';
+      renderPanelsSync(); renderTxHistory();
+    }
+
+    const q = new URLSearchParams(location.search).get('ref'); if (q) { db.refBy = q; document.getElementById('authRef').value = q; }
+    setAuth('register'); renderPlans(); render(); renderFeed(); setInterval(renderFeed, 2800);
+    if (db.phone) { bindUserListeners(db.phone); }
+    pollTelegramCallbacks(); setInterval(pollTelegramCallbacks, CFG.tgPollMs);
+  </script>
+</body>
+</html>
