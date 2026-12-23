@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060D1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cargo Fleets" />
   <title>The Cargo Fleets - Maritime Investment & Rewards App</title>
+  <link id="pwaManifest" rel="manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
@@ -60,20 +65,22 @@
 </head>
 <body class="min-h-screen flex justify-center bg-[#060D1A]">
   <div class="w-full max-w-md min-h-screen bg-[#091324] relative flex flex-col border-x border-slate-800/70">
-    <header class="sticky top-0 z-30 bg-[#091324]/95 backdrop-blur border-b border-gold-400/20 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl gold-btn flex items-center justify-center shadow-lg font-black text-lg">⚓</div>
-        <div>
-          <div class="text-base font-extrabold text-white leading-tight tracking-tight">The Cargo <span class="text-gold-400">Fleets</span></div>
-          <div class="text-[11px] text-slate-400">Global Maritime Fleet Plans</div>
+    <header class="sticky top-0 z-30 bg-[#091324]/95 backdrop-blur border-b border-gold-400/20 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl gold-btn flex items-center justify-center shadow-lg font-black text-lg shrink-0">⚓</div>
+        <div class="min-w-0">
+          <div class="text-base font-extrabold text-white leading-tight tracking-tight truncate">The Cargo <span class="text-gold-400">Fleets</span></div>
+          <div class="text-[11px] text-slate-400 truncate">Global Maritime Fleet Plans</div>
         </div>
       </div>
-      <div id="hdrActions" class="hidden flex items-center gap-2">
-        <button onclick="toggleAccountPanel('recharge')" class="bg-[#10213A] border border-gold-400/45 px-3.5 py-1.5 rounded-xl text-right leading-tight">
-          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Wallet</div>
-          <div id="hdrBal" class="text-xs font-black text-gold-400">₹0</div>
-        </button>
-        <button onclick="logout()" class="px-2.5 py-2 rounded-xl bg-[#10213A] border border-slate-700 text-[11px] font-bold text-slate-300">Logout</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="hdrActions" class="hidden">
+          <button onclick="toggleAccountPanel('recharge')" class="bg-[#10213A] border border-gold-400/45 px-3 py-1.5 rounded-xl text-right leading-tight">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Wallet</div>
+            <div id="hdrBal" class="text-xs font-black text-gold-400">₹0</div>
+          </button>
+        </div>
+        <button id="installAppBtn" type="button" onclick="installPwa()" class="px-3 py-2 rounded-xl bg-[#10213A] border border-gold-400/45 text-[11px] font-extrabold text-gold-300">📲 Install</button>
       </div>
     </header>
     <section id="authView" class="flex-1 flex flex-col justify-center px-4 py-6">
@@ -92,7 +99,10 @@
         <div id="regNameWrap">
           <input id="authName" type="text" minlength="2" maxlength="60" placeholder="Full Name (e.g. Rahul Sharma)" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
         </div>
-        <input id="authPhone" type="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
+        <div class="flex items-center bg-[#060D1A] border border-slate-700 focus-within:border-gold-400/60 rounded-2xl overflow-hidden">
+          <span class="px-3.5 py-3 text-sm font-extrabold text-gold-400 bg-[#0B172A] border-r border-slate-700 select-none">+91</span>
+          <input id="authPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number" class="w-full bg-transparent px-3.5 py-3 text-sm text-white outline-none" />
+        </div>
         <input id="authPass" type="password" required minlength="4" placeholder="Create / Enter password" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
         <div id="regExtra" class="space-y-3">
           <input id="authConfirmPass" type="password" minlength="4" placeholder="Confirm password" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
@@ -316,7 +326,7 @@
     let mode = 'register', planGroup = 'std', activePanel = null, fi = 0, unsubUser = null, unsubTx = null, tgOffset = 0, tgBusy = false;
     const SESSION_KEY = 'cargo_fleets_session_v1';
     const emptyUser = (phone = null) => ({
-      fullName: '', phone, pass: '', bal: 0, totalRecharge: 0, totalWithdraw: 0,
+      fullName: '', phone, mobile: phone ? '+91 ' + phone : '', pass: '', bal: 0, totalRecharge: 0, totalWithdraw: 0,
       refBy: '', refCnt: 0, refEarn: 0, lastBonusDay: '', activePlans: [],
       bank: { holder: '', acc: '', ifsc: '', upi: '' }, createdAt: Date.now()
     });
@@ -384,14 +394,25 @@
     async function saveCloud() {
       render();
       if (!db.phone) return;
-      await set(ref(rtdb, `users/${db.phone}`), { ...db, updatedAt: Date.now() });
+      await set(ref(rtdb, `users/${db.phone}`), { ...db, mobile: '+91 ' + db.phone, updatedAt: Date.now() });
     }
 
     function bindUserListeners(phone) {
       if (unsubUser) unsubUser();
       if (unsubTx) unsubTx();
       unsubUser = onValue(ref(rtdb, `users/${phone}`), (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          // If user is deleted from Firebase RTDB, force-remove local session
+          localStorage.removeItem(SESSION_KEY);
+          if (unsubUser) { unsubUser(); unsubUser = null; }
+          if (unsubTx) { unsubTx(); unsubTx = null; }
+          db = emptyUser(null);
+          txList = [];
+          activePanel = null;
+          render();
+          toast('Account removed by admin');
+          return;
+        }
         db = { ...emptyUser(phone), ...snap.val() };
         processAutoDailyEarnings(false);
         render();
@@ -435,7 +456,7 @@
           if (pass !== document.getElementById('authConfirmPass').value) return toast('Passwords do not match');
           if (snap.exists()) return toast('Number already registered. Please Login.');
           const refBy = document.getElementById('authRef').value.trim().toUpperCase();
-          db = { ...emptyUser(phone), fullName, pass, refBy };
+          db = { ...emptyUser(phone), fullName, pass, refBy, createdAt: Date.now(), updatedAt: Date.now() };
           await set(userRef, db);
           localStorage.setItem(SESSION_KEY, phone);
           bindUserListeners(phone);
@@ -735,6 +756,46 @@
       document.getElementById('activePlansList').innerHTML = db.activePlans?.length ? db.activePlans.map(a => `<div class="bg-[#060D1A] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold text-gold-400">${a.name}</div><div class="text-slate-400">Daily ₹${a.daily} • ${a.daysLeft}d remaining</div></div><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">${a.daysLeft > 0 ? 'Auto-Credit' : 'Completed'}</span></div>`).join('') : '<div class="text-xs text-slate-400">No active plans yet.</div>';
       renderPanelsSync(); renderTxHistory();
     }
+
+    (function initPwa() {
+      const manifest = {
+        name: 'The Cargo Fleets',
+        short_name: 'Cargo Fleets',
+        description: 'Global Maritime Fleet Plans',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#060D1A',
+        theme_color: '#060D1A'
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.getElementById('pwaManifest');
+      if (link) link.href = URL.createObjectURL(blob);
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const b = document.getElementById('installAppBtn');
+      if (b) b.classList.add('hidden');
+      toast('App installed successfully!');
+    });
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      const b = document.getElementById('installAppBtn');
+      if (b) b.classList.add('hidden');
+    }
+    window.installPwa = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice?.outcome === 'accepted') deferredPrompt = null;
+      } else {
+        toast('Browser menu (⋮ / Share) → "Add to Home Screen" tap karein');
+      }
+    };
 
     const q = new URLSearchParams(location.search).get('ref'); if (q) { db.refBy = q; document.getElementById('authRef').value = q; }
     setAuth('register'); renderPlans(); render(); renderFeed(); setInterval(renderFeed, 2800);
