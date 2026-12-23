@@ -111,7 +111,6 @@
         <button class="w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm" id="authBtnText">Register Account</button>
       </form>
     </section>
-
     <main id="appView" class="hidden flex-1 px-4 pt-4 pb-32 space-y-4">
       <section id="view-home" class="space-y-4">
         <div class="fleet-card rounded-3xl p-5">
@@ -136,28 +135,6 @@
           <div class="flex items-center justify-between mb-2"><span class="text-xs font-extrabold text-white">● LIVE WITHDRAWALS</span></div>
           <div id="liveFeed" class="space-y-2"></div>
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold text-white">Featured Plans</h3><button onclick="switchTab('plans')" class="text-xs font-bold text-gold-400">See All →</button></div>
-          <div id="featuredPlans" class="space-y-3"></div>
-        </div>
-        <div class="space-y-3 pt-1">
-          <h3 class="text-sm font-extrabold text-white">Trusted & Transparent Accreditation Grid</h3>
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🏛️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MCA</div><div class="font-bold text-white">Registered Company</div></div>
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🏭</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MSME / Udyam</div><div class="font-bold text-white">Registered Enterprise</div></div>
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">⚖️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">MSME / Udyam</div><div class="font-bold text-white">Registered Business</div></div>
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">📄</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">GST</div><div class="font-bold text-white">Registered Business</div></div>
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🚀</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">DPIIT</div><div class="font-bold text-white">Startup India</div></div>
-            <div class="tile-card rounded-2xl p-3.5 space-y-1"><div class="flex items-center justify-between"><span class="text-2xl">🛡️</span><span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Verified</span></div><div class="text-[10px] text-slate-400 pt-1">Payment Partner</div><div class="font-bold text-white">Secure Gateway</div></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 text-center">
-            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">📜</div><div class="text-[11px] font-black">ISO CERTIFICATION</div><div class="text-[10px] opacity-75">ISO 9001:2015</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ ACTIVE</div></div>
-            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">⚓</div><div class="text-[11px] font-black">TRADE LICENSE</div><div class="text-[10px] opacity-75">Port Operator</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ LICENSED</div></div>
-            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">🏦</div><div class="text-[11px] font-black">ESCROW BANKING</div><div class="text-[10px] opacity-75">Custodial Safeguard</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ BONDED</div></div>
-            <div class="gold-cert rounded-2xl p-3.5"><div class="text-2xl mb-1">🛡️</div><div class="text-[11px] font-black">LIQUIDITY RESERVE</div><div class="text-[10px] opacity-75">Distribution Safe</div><div class="text-[10px] font-extrabold text-emerald-700 mt-1">✓ VERIFIED</div></div>
-          </div>
-        </div>
-      </section>
       <section id="view-plans" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-2 bg-[#060D1A] p-1 rounded-2xl">
           <button id="pTabStd" onclick="setPlanGroup('std')" class="py-2 rounded-xl text-xs font-extrabold gold-btn">Plans</button>
@@ -332,8 +309,7 @@
     });
     let db = emptyUser(localStorage.getItem(SESSION_KEY) || null);
     let txList = [];
-
-    function playTone(notes) {
+        function playTone(notes) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -394,7 +370,28 @@
     async function saveCloud() {
       render();
       if (!db.phone) return;
-      await set(ref(rtdb, `users/${db.phone}`), { ...db, mobile: '+91 ' + db.phone, updatedAt: Date.now() });
+      const patch = {
+        phone: db.phone,
+        mobile: '+91 ' + db.phone,
+        bal: Number(db.bal || 0),
+        totalRecharge: Number(db.totalRecharge || 0),
+        totalWithdraw: Number(db.totalWithdraw || 0),
+        refCnt: Number(db.refCnt || 0),
+        refEarn: Number(db.refEarn || 0),
+        lastBonusDay: db.lastBonusDay || '',
+        activePlans: Array.isArray(db.activePlans) ? db.activePlans : [],
+        bank: {
+          holder: db.bank?.holder || '',
+          acc: db.bank?.acc || '',
+          ifsc: db.bank?.ifsc || '',
+          upi: db.bank?.upi || ''
+        },
+        updatedAt: Date.now()
+      };
+      if (db.fullName && db.fullName.trim()) patch.fullName = db.fullName.trim();
+      if (db.pass && db.pass.trim()) patch.pass = db.pass.trim();
+      if (db.refBy && db.refBy.trim()) patch.refBy = db.refBy.trim().toUpperCase();
+      await update(ref(rtdb, `users/${db.phone}`), patch);
     }
 
     function bindUserListeners(phone) {
@@ -402,7 +399,6 @@
       if (unsubTx) unsubTx();
       unsubUser = onValue(ref(rtdb, `users/${phone}`), (snap) => {
         if (!snap.exists()) {
-          // If user is deleted from Firebase RTDB, force-remove local session
           localStorage.removeItem(SESSION_KEY);
           if (unsubUser) { unsubUser(); unsubUser = null; }
           if (unsubTx) { unsubTx(); unsubTx = null; }
@@ -413,7 +409,16 @@
           toast('Account removed by admin');
           return;
         }
-        db = { ...emptyUser(phone), ...snap.val() };
+        const incoming = snap.val() || {};
+        db = {
+          ...emptyUser(phone),
+          ...db,
+          ...incoming,
+          fullName: (incoming.fullName && incoming.fullName.trim()) ? incoming.fullName.trim() : (db.fullName || ''),
+          pass: (incoming.pass && incoming.pass.trim()) ? incoming.pass.trim() : (db.pass || ''),
+          bank: { ...emptyUser(phone).bank, ...(db.bank || {}), ...(incoming.bank || {}) },
+          activePlans: Array.isArray(incoming.activePlans) ? incoming.activePlans : (Array.isArray(db.activePlans) ? db.activePlans : [])
+        };
         processAutoDailyEarnings(false);
         render();
       });
@@ -426,7 +431,6 @@
         renderTxHistory();
       });
     }
-
     function setAuth(m) {
       mode = m;
       const isReg = m === 'register';
@@ -445,7 +449,7 @@
       try {
         const fullName = document.getElementById('authName').value.trim();
         const phone = document.getElementById('authPhone').value.trim();
-        const pass = document.getElementById('authPass').value;
+        const pass = document.getElementById('authPass').value.trim();
         if (!/^[0-9]{10}$/.test(phone)) return toast('Enter 10-digit mobile number');
 
         const userRef = ref(rtdb, `users/${phone}`);
@@ -453,7 +457,7 @@
 
         if (mode === 'register') {
           if (fullName.length < 2) return toast('Enter your full name');
-          if (pass !== document.getElementById('authConfirmPass').value) return toast('Passwords do not match');
+          if (pass !== document.getElementById('authConfirmPass').value.trim()) return toast('Passwords do not match');
           if (snap.exists()) return toast('Number already registered. Please Login.');
           const refBy = document.getElementById('authRef').value.trim().toUpperCase();
           db = { ...emptyUser(phone), fullName, pass, refBy, createdAt: Date.now(), updatedAt: Date.now() };
@@ -466,7 +470,13 @@
           if (!snap.exists()) return toast('Account not found. Please Register.');
           const cloudUser = snap.val();
           if (cloudUser.pass !== pass) return toast('Wrong password');
-          db = { ...emptyUser(phone), ...cloudUser };
+          db = {
+            ...emptyUser(phone),
+            ...cloudUser,
+            fullName: (cloudUser.fullName && cloudUser.fullName.trim()) ? cloudUser.fullName.trim() : (fullName || ''),
+            pass: (cloudUser.pass && cloudUser.pass.trim()) ? cloudUser.pass.trim() : pass
+          };
+          await saveCloud();
           localStorage.setItem(SESSION_KEY, phone);
           bindUserListeners(phone);
           processAutoDailyEarnings(true);
@@ -570,13 +580,20 @@
           if (item.type === 'deposit' && action === 'approve') {
             await update(ref(rtdb, `users/${item.phone}`), {
               bal: Number(u.bal || 0) + amt,
-              totalRecharge: Number(u.totalRecharge || 0) + amt
+              totalRecharge: Number(u.totalRecharge || 0) + amt,
+              updatedAt: Date.now()
             });
           } else if (item.type === 'withdraw') {
             if (action === 'approve') {
-              await update(ref(rtdb, `users/${item.phone}`), { totalWithdraw: Number(u.totalWithdraw || 0) + amt });
+              await update(ref(rtdb, `users/${item.phone}`), {
+                totalWithdraw: Number(u.totalWithdraw || 0) + amt,
+                updatedAt: Date.now()
+              });
             } else {
-              await update(ref(rtdb, `users/${item.phone}`), { bal: Number(u.bal || 0) + amt });
+              await update(ref(rtdb, `users/${item.phone}`), {
+                bal: Number(u.bal || 0) + amt,
+                updatedAt: Date.now()
+              });
             }
           }
 
@@ -593,7 +610,6 @@
         tgBusy = false;
       }
     }
-
     window.submitProof = async function() {
       const utr = document.getElementById('gwUtr').value.trim();
       const amt = Number(document.getElementById('gwAmt').value || 0);
@@ -718,7 +734,6 @@
       await saveCloud(); toast(`${p.name} activated`);
     };
     window.copyRef = () => { const e = document.getElementById('refOut'); e.select(); navigator.clipboard?.writeText(e.value); toast('Link copied'); };
-
     function cardHtml(g, p) {
       const total = p.daily * p.days;
       return `<div class="fleet-card rounded-3xl p-4 space-y-3">${p.best ? '<div class="best-ribbon">★ BEST ★</div>' : ''}<div class="flex justify-between items-start ${p.best ? 'pl-8' : ''}"><div class="${p.best ? 'pl-1' : ''}"><div class="text-sm font-extrabold ${p.best ? 'text-gold-300' : 'text-white'}">${p.name}</div><div class="text-[11px] text-slate-400">${p.sub}</div></div><div class="text-lg font-black text-gold-400">₹${p.price.toLocaleString()}</div></div><div class="grid grid-cols-3 gap-2 bg-[#081324] rounded-2xl p-3 text-center text-[11px]"><div><div class="text-slate-400">Daily</div><div class="font-extrabold text-emerald-400">₹${p.daily}</div></div><div><div class="text-slate-400">Days</div><div class="font-extrabold text-white">${p.days}</div></div><div><div class="text-slate-400">Total</div><div class="font-extrabold text-gold-400">₹${total.toLocaleString()}</div></div></div><button onclick="buyPlan('${g}','${p.id}')" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-extrabold">Activate now</button></div>`;
@@ -758,43 +773,19 @@
     }
 
     (function initPwa() {
-      const manifest = {
-        name: 'The Cargo Fleets',
-        short_name: 'Cargo Fleets',
-        description: 'Global Maritime Fleet Plans',
-        start_url: location.href,
-        display: 'standalone',
-        background_color: '#060D1A',
-        theme_color: '#060D1A'
-      };
+      const manifest = { name: 'The Cargo Fleets', short_name: 'Cargo Fleets', description: 'Global Maritime Fleet Plans', start_url: location.href, display: 'standalone', background_color: '#060D1A', theme_color: '#060D1A' };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
       const link = document.getElementById('pwaManifest');
       if (link) link.href = URL.createObjectURL(blob);
     })();
 
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      const b = document.getElementById('installAppBtn');
-      if (b) b.classList.add('hidden');
-      toast('App installed successfully!');
-    });
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-      const b = document.getElementById('installAppBtn');
-      if (b) b.classList.add('hidden');
-    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', () => { deferredPrompt = null; const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); toast('App installed successfully!'); });
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) { const b = document.getElementById('installAppBtn'); if (b) b.classList.add('hidden'); }
     window.installPwa = async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice?.outcome === 'accepted') deferredPrompt = null;
-      } else {
-        toast('Browser menu (⋮ / Share) → "Add to Home Screen" tap karein');
-      }
+      if (deferredPrompt) { deferredPrompt.prompt(); const choice = await deferredPrompt.userChoice; if (choice?.outcome === 'accepted') deferredPrompt = null; }
+      else { toast('Browser menu (⋮ / Share) → "Add to Home Screen" tap karein'); }
     };
 
     const q = new URLSearchParams(location.search).get('ref'); if (q) { db.refBy = q; document.getElementById('authRef').value = q; }
