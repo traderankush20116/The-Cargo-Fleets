@@ -28,9 +28,9 @@
     .tab-idle { background: transparent; color: #CBD5E1; }
     .fleet-card {
       position: relative; overflow: hidden;
-      background: linear-gradient(165deg, #172E52 0%, #0B182D 100%);
-      border: 1px solid rgba(246, 200, 76, 0.22);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      background: linear-gradient(165deg, #162B4D 0%, #0A1629 100%);
+      border: 1px solid rgba(246, 200, 76, 0.25);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
     }
     .tile-card {
       background: linear-gradient(180deg, #10223D 0%, #0A1527 100%);
@@ -254,6 +254,7 @@
 
     <div id="vipModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="fleet-card rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-gold-400/35">
+        <div class="h-1 w-14 mx-auto rounded-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500"></div>
         <div class="flex flex-col items-center text-center space-y-2">
           <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-2xl">👑</div>
           <div class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">VIP Withdrawal Access</div>
@@ -267,7 +268,7 @@
           ✓ 100% Withdrawal Assurance • Priority Approval
         </div>
         <div class="space-y-2 pt-1">
-          <button onclick="closeVipModal(); planGroup='vip'; renderPlans(); switchTab('plans');" class="w-full py-3 rounded-xl gold-btn text-xs font-extrabold">View VIP Plans</button>
+          <button onclick="closeVipModal(); setPlanGroup('vip'); switchTab('plans');" class="w-full py-3 rounded-xl gold-btn text-xs font-extrabold">View VIP Plans</button>
           <button onclick="closeVipModal()" class="w-full py-2.5 rounded-xl bg-[#0B172A] border border-slate-700 text-slate-300 text-xs font-bold">Close</button>
         </div>
       </div>
