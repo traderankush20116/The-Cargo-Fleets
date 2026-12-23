@@ -21,14 +21,15 @@
     .gold-btn {
       background: linear-gradient(135deg, #FFF3C4 0%, #F6C84C 48%, #D49316 100%);
       color: #091221;
-      box-shadow: 0 8px 24px rgba(246, 200, 76, 0.28);
+      box-shadow: 0 6px 18px rgba(246, 200, 76, 0.22);
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .gold-btn:active { transform: scale(0.98); }
+    .gold-btn:active { transform: scale(0.97); }
     .tab-idle { background: transparent; color: #CBD5E1; }
     .fleet-card {
       position: relative; overflow: hidden;
       background: linear-gradient(165deg, #172E52 0%, #0B182D 100%);
-      border: 1px solid rgba(246, 200, 76, 0.24);
+      border: 1px solid rgba(246, 200, 76, 0.22);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
     }
     .tile-card {
@@ -37,25 +38,21 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
     .gold-cert { background: linear-gradient(180deg, #FFF7DC 0%, #F4E3B2 100%); color: #0B1628; border: 2px solid #E5AE2B; }
-    .best-card {
-      border: 1.5px solid rgba(255, 226, 138, 0.95) !important;
-      box-shadow: 0 0 32px rgba(246, 200, 76, 0.28), inset 0 0 22px rgba(246, 200, 76, 0.12);
-    }
     .best-ribbon {
-      position: absolute; top: 15px; left: -35px; width: 132px; text-align: center;
+      position: absolute; top: 14px; left: -35px; width: 132px; text-align: center;
       transform: rotate(-38deg);
-      background: linear-gradient(90deg, #9C6304 0%, #FFF8D6 28%, #F6C84C 52%, #FFF8D6 76%, #9C6304 100%);
-      background-size: 220% auto;
-      animation: goldShimmer 2.4s linear infinite;
+      background: linear-gradient(110deg, #B8860B 0%, #D4AF37 22%, #FFF6C7 45%, #F6C84C 55%, #FFF6C7 62%, #B8860B 100%);
+      background-size: 240% auto;
+      animation: goldShine 2.6s linear infinite;
       color: #091221; font-size: 9px; font-weight: 900; letter-spacing: 0.16em;
       padding: 4.5px 0;
-      border-top: 1px solid rgba(255,255,255,0.95);
-      border-bottom: 1px solid rgba(110,66,0,0.9);
-      box-shadow: 0 0 22px rgba(246, 200, 76, 1), 0 4px 12px rgba(0,0,0,0.45);
+      border-top: 1px solid rgba(255,255,255,0.85);
+      border-bottom: 1px solid rgba(105,68,0,0.8);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
     }
-    @keyframes goldShimmer {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
+    @keyframes goldShine {
+      0% { background-position: 200% center; }
+      100% { background-position: -40% center; }
     }
     .pulse-dot { animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
@@ -151,7 +148,6 @@
           </div>
         </div>
       </section>
-
       <section id="view-plans" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-2 bg-[#060D1A] p-1 rounded-2xl">
           <button id="pTabStd" onclick="setPlanGroup('std')" class="py-2 rounded-xl text-xs font-extrabold gold-btn">Plans</button>
@@ -195,6 +191,7 @@
           <input id="gwAmt" type="number" value="450" oninput="refreshQr()" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
           <div class="bg-[#060D1A] border border-gold-400/25 rounded-2xl p-3.5 text-center space-y-2.5">
             <img id="gwQr" alt="QR" class="w-36 h-36 mx-auto bg-white p-1.5 rounded-xl" />
+            <div class="text-[10px] text-slate-400">Scan QR or copy UPI ID if direct app payment is declined</div>
             <button type="button" onclick="copyUpi()" class="w-full py-2.5 rounded-xl bg-[#10213A] border border-gold-400/35 text-xs font-bold text-white">Copy UPI ID</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -215,7 +212,7 @@
           <input id="bankIfsc" placeholder="IFSC Code" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase outline-none" />
           <input id="bankUpi" placeholder="UPI ID (optional)" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none" />
           <input id="wdAmt" type="number" placeholder="Withdrawal amount" class="w-full bg-[#060D1A] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
-          <button onclick="doWithdraw()" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Save & Request Withdrawal</button>
+          <button id="btnWithdraw" onclick="doWithdraw()" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Save & Request Withdrawal</button>
           <p id="wdNote" class="text-[11px] text-slate-400 text-center pt-0.5"></p>
         </div>
         <div id="accPlansBox" class="tile-card rounded-3xl p-4 space-y-2.5">
@@ -256,20 +253,29 @@
     </div>
 
     <div id="vipModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="fleet-card rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl text-center">
-        <div class="text-3xl">👑</div>
-        <h3 class="text-base font-black text-white">Activate Any VIP Plan</h3>
-        <p class="text-xs text-slate-300">Your current plan is active. Activate any VIP Plan for 100% withdrawal assurance.</p>
-        <div class="space-y-2">
-          <button onclick="closeVipModal(); planGroup='vip'; renderPlans(); switchTab('plans');" class="w-full py-2.5 rounded-xl gold-btn text-xs font-extrabold">View VIP Plans</button>
-          <button onclick="closeVipModal()" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
+      <div class="fleet-card rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-gold-400/35">
+        <div class="flex flex-col items-center text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-2xl">👑</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">VIP Withdrawal Access</div>
+          <h3 class="text-lg font-black text-white leading-snug">Activate Any VIP Plan</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Your standard plan is active. Upgrade to any VIP Plan to unlock priority processing and
+            <span class="font-extrabold text-emerald-400">100% withdrawal assurance</span>.
+          </p>
+        </div>
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-3.5 py-2.5 text-[11px] text-emerald-300 font-semibold text-center">
+          ✓ 100% Withdrawal Assurance • Priority Approval
+        </div>
+        <div class="space-y-2 pt-1">
+          <button onclick="closeVipModal(); planGroup='vip'; renderPlans(); switchTab('plans');" class="w-full py-3 rounded-xl gold-btn text-xs font-extrabold">View VIP Plans</button>
+          <button onclick="closeVipModal()" class="w-full py-2.5 rounded-xl bg-[#0B172A] border border-slate-700 text-slate-300 text-xs font-bold">Close</button>
         </div>
       </div>
     </div>
 
     <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-2.5 rounded-full bg-gold-400 text-[#091221] text-xs font-extrabold shadow-xl text-center"></div>
   </div>
-    <script type="module">
+  <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, get, update, onValue, push } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
@@ -286,7 +292,7 @@
       },
       tgBotToken: '9196942711:AAGIAQGBXar_kISbPdrPQv2Oz2E5TCOzpFI',
       tgChatId: '6878618318',
-      tgPollMs: 3500
+      tgPollMs: 3000
     };
 
     const app = initializeApp(CFG.firebase);
@@ -316,24 +322,19 @@
     let db = emptyUser(localStorage.getItem(SESSION_KEY) || null);
     let txList = [];
 
-    function playBonusSound() {
+    function playTone(notes) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        const notes = [
-          { freq: 880, start: 0, dur: 0.14, gain: 0.14 },
-          { freq: 1174.66, start: 0.09, dur: 0.18, gain: 0.16 },
-          { freq: 1567.98, start: 0.18, dur: 0.32, gain: 0.14 }
-        ];
         notes.forEach(n => {
           const osc = ctx.createOscillator();
           const vol = ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = n.type || 'triangle';
           osc.frequency.setValueAtTime(n.freq, now + n.start);
           vol.gain.setValueAtTime(0.0001, now + n.start);
-          vol.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.02);
+          vol.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.015);
           vol.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
           osc.connect(vol);
           vol.connect(ctx.destination);
@@ -342,8 +343,41 @@
         });
       } catch (_) {}
     }
+    const playBonusSound = () => playTone([
+      { freq: 880, start: 0, dur: 0.14, gain: 0.13 },
+      { freq: 1174.66, start: 0.08, dur: 0.18, gain: 0.15 },
+      { freq: 1567.98, start: 0.16, dur: 0.3, gain: 0.13 }
+    ]);
+    const playSuccessSound = () => playTone([
+      { freq: 659.25, start: 0, dur: 0.12, gain: 0.09, type: 'sine' },
+      { freq: 987.77, start: 0.08, dur: 0.22, gain: 0.11, type: 'sine' }
+    ]);
+
+    function compressImage(file, maxW = 1080, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file || !file.type.startsWith('image/')) return resolve(file);
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
     const todayKey = () => new Date().toISOString().slice(0, 10);
     const daysBetween = (a, b) => Math.max(0, Math.floor((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000));
+    function formatTxTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
     function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => e.classList.add('hidden'), 3200); }
 
     async function saveCloud() {
@@ -404,7 +438,7 @@
           await set(userRef, db);
           localStorage.setItem(SESSION_KEY, phone);
           bindUserListeners(phone);
-          await sendTelegramAlert({ type: 'signup', fullName, phone, refBy });
+          sendAdminAlert({ type: 'signup', fullName, phone, refBy }).catch(() => {});
           openNotice();
         } else {
           if (!snap.exists()) return toast('Account not found. Please Register.');
@@ -417,7 +451,7 @@
           openNotice();
         }
       } catch (err) {
-        toast('Error: ' + (err?.message || 'Check Firebase rules/internet'));
+        toast('Error: ' + (err?.message || 'Please check internet'));
       }
     };
 
@@ -430,14 +464,14 @@
       render();
     };
 
-    async function sendTelegramAlert(payload) {
+    async function sendAdminAlert(payload) {
       if (!CFG.tgBotToken || !CFG.tgChatId) return;
       const now = new Date();
       const text = payload.type === 'signup'
         ? `🆕 <b>NEW SIGN UP ALERT - ${CFG.name.toUpperCase()}</b>\n\n👤 Name: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n📅 Date: ${todayKey()}\n⏰ Time: ${now.toLocaleTimeString('en-IN')}`
         : payload.type === 'deposit'
-        ? `💳 <b>NEW DEPOSIT REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🔢 UTR No: ${payload.utr}\n🏦 UPI ID: ${payload.upiId}\n🆔 ID: <code>${payload.reqId}</code>`
-        : `💸 <b>NEW WITHDRAWAL REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🏦 Holder: ${payload.bank.holder}\n💳 Acc/UPI: ${payload.bank.acc || payload.bank.upi}\n🏛️ IFSC: ${payload.bank.ifsc || '-'}\n🆔 ID: <code>${payload.reqId}</code>`;
+        ? `💳 <b>NEW DEPOSIT REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🔢 UTR No: ${payload.utr}\n🏦 UPI ID: ${payload.upiId}\n⏰ Time: ${formatTxTime(payload.createdAt)}\n🆔 ID: <code>${payload.reqId}</code>`
+        : `💸 <b>NEW WITHDRAWAL REQUEST - ${CFG.name.toUpperCase()}</b>\n\n👤 User: <b>${payload.fullName}</b>\n📱 Mobile: +91 ${payload.phone}\n💰 Amount: ₹${Number(payload.amount).toFixed(2)}\n🏦 Holder: ${payload.bank.holder}\n💳 Acc/UPI: ${payload.bank.acc || payload.bank.upi}\n🏛️ IFSC: ${payload.bank.ifsc || '-'}\n⏰ Time: ${formatTxTime(payload.createdAt)}\n🆔 ID: <code>${payload.reqId}</code>`;
 
       const replyMarkup = payload.reqId ? {
         inline_keyboard: [[
@@ -447,25 +481,26 @@
       } : undefined;
 
       if (payload.type === 'deposit' && payload.photoFile) {
+        const compressed = await compressImage(payload.photoFile);
         const fd = new FormData();
         fd.append('chat_id', CFG.tgChatId);
-        fd.append('photo', payload.photoFile, payload.photoFile.name || 'payment.jpg');
+        fd.append('photo', compressed, 'payment.jpg');
         fd.append('caption', text);
         fd.append('parse_mode', 'HTML');
         if (replyMarkup) fd.append('reply_markup', JSON.stringify(replyMarkup));
         const res = await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/sendPhoto`, { method: 'POST', body: fd });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.description || 'Telegram sendPhoto failed');
+        if (!json.ok) throw new Error(json.description || 'Alert failed');
       } else {
         const res = await fetch(`https://api.telegram.org/bot${CFG.tgBotToken}/sendMessage`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chat_id: CFG.tgChatId, text, parse_mode: 'HTML', reply_markup: replyMarkup })
         });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.description || 'Telegram sendMessage failed');
+        if (!json.ok) throw new Error(json.description || 'Alert failed');
       }
     }
-    async function lockTelegramButtons(message, statusLabel) {
+    async function lockAdminButtons(message, statusLabel) {
       if (!message?.chat?.id || !message?.message_id) return;
       const base = { chat_id: message.chat.id, message_id: message.message_id, reply_markup: { inline_keyboard: [] } };
       if (message.caption) {
@@ -481,7 +516,7 @@
       }
     }
 
-    async function pollTelegramCallbacks() {
+    async function pollAdminCallbacks() {
       if (!CFG.tgBotToken || !CFG.tgChatId || tgBusy) return;
       tgBusy = true;
       try {
@@ -528,10 +563,10 @@
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ callback_query_id: cb.id, text: `Marked ${nextStatus.toUpperCase()}` })
           }).catch(() => {});
-          await lockTelegramButtons(cb.message, nextStatus.toUpperCase());
+          await lockAdminButtons(cb.message, nextStatus.toUpperCase());
         }
       } catch (err) {
-        console.warn('Telegram poll error:', err);
+        console.warn('Poll error:', err);
       } finally {
         tgBusy = false;
       }
@@ -547,19 +582,21 @@
       if (!file) return toast('Upload payment screenshot');
 
       const btn = document.getElementById('btnSubmitProof');
-      btn.disabled = true; btn.textContent = 'Sending...';
+      btn.disabled = true; btn.textContent = 'Submitting...';
       try {
         const reqRef = push(ref(rtdb, 'requests'));
         const reqId = reqRef.key;
         const upiId = curUpi();
-        const payload = { reqId, type: 'deposit', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, utr, upiId, createdAt: Date.now() };
+        const createdAt = Date.now();
+        const payload = { reqId, type: 'deposit', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, utr, upiId, createdAt };
         await set(reqRef, payload);
-        await sendTelegramAlert({ ...payload, photoFile: file });
+        sendAdminAlert({ ...payload, photoFile: file }).catch(() => {});
         document.getElementById('gwUtr').value = '';
         document.getElementById('gwShot').value = '';
-        toast('Deposit proof sent to Telegram!');
+        playSuccessSound();
+        toast('Submitted for verification!');
       } catch (err) {
-        toast('Submit failed: ' + (err?.message || 'Check internet/Firebase rules'));
+        toast('Submit failed: ' + (err?.message || 'Try again'));
       } finally {
         btn.disabled = false; btn.textContent = 'Submit Recharge Proof';
       }
@@ -579,6 +616,8 @@
       if (amt < 200) return toast('Minimum withdrawal is ₹200');
       if (amt > db.bal) return toast('Insufficient balance');
 
+      const btn = document.getElementById('btnWithdraw');
+      btn.disabled = true; btn.textContent = 'Submitting...';
       const prevBal = db.bal;
       let reqRef = null;
       try {
@@ -588,15 +627,19 @@
 
         reqRef = push(ref(rtdb, 'requests'));
         const reqId = reqRef.key;
-        const payload = { reqId, type: 'withdraw', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, bank, createdAt: Date.now() };
+        const createdAt = Date.now();
+        const payload = { reqId, type: 'withdraw', status: 'pending', fullName: db.fullName || 'Member', phone: db.phone, amount: amt, bank, createdAt };
         await set(reqRef, payload);
-        await sendTelegramAlert(payload);
-        toast(`Withdrawal ₹${amt} sent for approval`);
+        sendAdminAlert(payload).catch(() => {});
+        playSuccessSound();
+        toast(`Withdrawal ₹${amt} submitted!`);
       } catch (err) {
         db.bal = prevBal;
         await saveCloud().catch(() => {});
         if (reqRef) await update(ref(rtdb, `requests/${reqRef.key}`), { status: 'failed' }).catch(() => {});
-        toast('Withdraw failed (balance restored): ' + (err?.message || 'Try again'));
+        toast('Withdraw failed (balance restored)');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save & Request Withdrawal';
       }
     };
     function processAutoDailyEarnings(shouldSave) {
@@ -649,13 +692,14 @@
       if (db.bal < p.price) { document.getElementById('gwAmt').value = p.price; activePanel = null; toggleAccountPanel('recharge'); return toast(`Recharge ₹${p.price} to activate ${p.name}`); }
       db.bal -= p.price;
       db.activePlans.push({ uid: Date.now() + '_' + id, name: p.name, daily: p.daily, daysLeft: p.days, vip: p.vip, lastCreditDay: todayKey() });
+      playSuccessSound();
       await saveCloud(); toast(`${p.name} activated`);
     };
     window.copyRef = () => { const e = document.getElementById('refOut'); e.select(); navigator.clipboard?.writeText(e.value); toast('Link copied'); };
 
     function cardHtml(g, p) {
       const total = p.daily * p.days;
-      return `<div class="fleet-card ${p.best ? 'best-card' : ''} rounded-3xl p-4 space-y-3">${p.best ? '<div class="best-ribbon">★ BEST ★</div>' : ''}<div class="flex justify-between items-start ${p.best ? 'pl-8' : ''}"><div class="${p.best ? 'pl-1' : ''}"><div class="text-sm font-extrabold ${p.best ? 'text-gold-300' : 'text-white'}">${p.name}</div><div class="text-[11px] text-slate-400">${p.sub}</div></div><div class="text-lg font-black text-gold-400">₹${p.price.toLocaleString()}</div></div><div class="grid grid-cols-3 gap-2 bg-[#081324] rounded-2xl p-3 text-center text-[11px]"><div><div class="text-slate-400">Daily</div><div class="font-extrabold text-emerald-400">₹${p.daily}</div></div><div><div class="text-slate-400">Days</div><div class="font-extrabold text-white">${p.days}</div></div><div><div class="text-slate-400">Total</div><div class="font-extrabold text-gold-400">₹${total.toLocaleString()}</div></div></div><button onclick="buyPlan('${g}','${p.id}')" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-extrabold">Activate now</button></div>`;
+      return `<div class="fleet-card rounded-3xl p-4 space-y-3">${p.best ? '<div class="best-ribbon">★ BEST ★</div>' : ''}<div class="flex justify-between items-start ${p.best ? 'pl-8' : ''}"><div class="${p.best ? 'pl-1' : ''}"><div class="text-sm font-extrabold ${p.best ? 'text-gold-300' : 'text-white'}">${p.name}</div><div class="text-[11px] text-slate-400">${p.sub}</div></div><div class="text-lg font-black text-gold-400">₹${p.price.toLocaleString()}</div></div><div class="grid grid-cols-3 gap-2 bg-[#081324] rounded-2xl p-3 text-center text-[11px]"><div><div class="text-slate-400">Daily</div><div class="font-extrabold text-emerald-400">₹${p.daily}</div></div><div><div class="text-slate-400">Days</div><div class="font-extrabold text-white">${p.days}</div></div><div><div class="text-slate-400">Total</div><div class="font-extrabold text-gold-400">₹${total.toLocaleString()}</div></div></div><button onclick="buyPlan('${g}','${p.id}')" class="w-full py-2.5 rounded-2xl gold-btn text-xs font-extrabold">Activate now</button></div>`;
     }
     function renderPlans() {
       document.getElementById('pTabStd').className = planGroup === 'std' ? 'py-2 rounded-xl text-xs font-extrabold gold-btn' : 'py-2 rounded-xl text-xs font-bold text-slate-300';
@@ -667,9 +711,9 @@
     function renderTxHistory() {
       const el = document.getElementById('txHistoryList');
       if (!el) return;
-      el.innerHTML = txList.length ? txList.slice(0, 8).map(t => {
+      el.innerHTML = txList.length ? txList.slice(0, 10).map(t => {
         const badge = t.status === 'approved' ? 'bg-emerald-500/15 text-emerald-400' : t.status === 'rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-300';
-        return `<div class="bg-[#060D1A] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold text-white uppercase">${t.type} • ₹${Number(t.amount).toLocaleString()}</div><div class="text-[10px] text-slate-400">${t.utr ? 'UTR: ' + t.utr : 'Bank/UPI'}</div></div><span class="px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase ${badge}">${t.status}</span></div>`;
+        return `<div class="bg-[#060D1A] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-bold text-white uppercase">${t.type} • ₹${Number(t.amount).toLocaleString()}</div><div class="text-[10px] text-slate-400">${t.utr ? 'UTR: ' + t.utr + ' • ' : ''}${formatTxTime(t.createdAt)}</div></div><span class="px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase ${badge}">${t.status}</span></div>`;
       }).join('') : '<div class="text-xs text-slate-400">No requests yet.</div>';
     }
     function render() {
@@ -681,7 +725,7 @@
       document.getElementById('accMobile').textContent = db.phone ? '+91 ' + db.phone : '+91 —';
       document.getElementById('accActiveCount').textContent = (db.activePlans?.length || 0) + ' Active';
       document.getElementById('bonusBtn').textContent = db.lastBonusDay === todayKey() ? 'Claimed ✓' : 'Claim ₹20';
-      document.getElementById('wdNote').textContent = db.activePlans?.length ? 'Activate any VIP Plan for 100% withdrawal assurance.' : 'Activate any plan to enable withdrawals.';
+      document.getElementById('wdNote').textContent = db.activePlans?.length ? 'Upgrade to VIP for 100% withdrawal assurance.' : 'Activate any plan to enable withdrawals.';
       document.getElementById('refCnt').textContent = db.refCnt || 0; document.getElementById('refEarn').textContent = '₹' + (db.refEarn || 0);
       document.getElementById('refOut').value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(db.phone || 'FLEET10')}`;
       document.getElementById('bankHolder').value = db.bank?.holder || ''; document.getElementById('bankAcc').value = db.bank?.acc || '';
@@ -694,7 +738,7 @@
     const q = new URLSearchParams(location.search).get('ref'); if (q) { db.refBy = q; document.getElementById('authRef').value = q; }
     setAuth('register'); renderPlans(); render(); renderFeed(); setInterval(renderFeed, 2800);
     if (db.phone) { bindUserListeners(db.phone); }
-    pollTelegramCallbacks(); setInterval(pollTelegramCallbacks, CFG.tgPollMs);
+    pollAdminCallbacks(); setInterval(pollAdminCallbacks, CFG.tgPollMs);
   </script>
 </body>
 </html>
