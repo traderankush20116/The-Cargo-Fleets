@@ -109,7 +109,7 @@
           <input id="authConfirmPass" type="password" minlength="4" placeholder="Confirm password" class="w-full bg-[#060D1A] border border-slate-700 focus:border-gold-400/60 rounded-2xl px-4 py-3 text-sm text-white outline-none" />
           <input id="authRef" placeholder="Referral Code (optional)" class="w-full bg-[#060D1A] border border-gold-400/40 rounded-2xl px-4 py-3 text-sm font-bold text-gold-400 uppercase outline-none" />
         </div>
-        <button class="w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm" id="authBtnText">Register Account</button>
+        <button id="authBtnText" type="submit" class="w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm">Register Account</button>
       </form>
     </section>
     <main id="appView" class="hidden flex-1 px-4 pt-4 pb-32 space-y-4">
@@ -292,218 +292,6 @@
     import { getDatabase, ref, set, get, update, onValue, push } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
     const CFG = {
-      name: 'The Cargo Fleets',
-      upis: ['ankush.collections@ptaxis'],
-      waChannel: 'https://whatsapp.com/channel/0029Vb9uEU83GJOutyq6wH2m',
-      csWa: 'https://wa.me/918416887195',
-      firebase: {
-        apiKey: 'AIzaSyCaZ9iikFolw78VhGsJoacuXvIomIvp_Tc',
-        authDomain: 'the-cargo-fleets-f5c48.firebaseapp.com',
-        databaseURL: 'https://the-cargo-fleets-f5c48-default-rtdb.firebaseio.com',
-        projectId: 'the-cargo-fleets-f5c48'
-      },
-      tgBotToken: '9196942711:AAGIAQGBXar_kISbPdrPQv2Oz2E5TCOzpFI',
-      tgChatId: '6878618318',
-      tgPollMs: 2500
-    };
-
-    const app = initializeApp(CFG.firebase);
-    const rtdb = getDatabase(app);
-
-    const PLANS = {
-      std: [
-        { id: 's1', name: 'Plan 1', sub: 'Starter Cargo', price: 450, daily: 250, days: 7, vip: false, best: false },
-        { id: 's2', name: 'Plan 2', sub: 'Express Haul', price: 700, daily: 450, days: 7, vip: false, best: true },
-        { id: 's3', name: 'Plan 3', sub: 'Pro Carrier', price: 900, daily: 600, days: 7, vip: false, best: false },
-        { id: 's4', name: 'Plan 4', sub: 'Scale Transport', price: 1200, daily: 750, days: 7, vip: false, best: false }
-      ],
-      vip: [
-        { id: 'v1', name: 'VIP Plan 1', sub: 'VIP Gold Fleet', price: 1500, daily: 900, days: 7, vip: true, best: false },
-        { id: 'v2', name: 'VIP Plan 2', sub: 'VIP Platinum Cargo', price: 2400, daily: 1450, days: 7, vip: true, best: false },
-        { id: 'v3', name: 'VIP Plan 3', sub: 'VIP Sovereign Logistics', price: 3000, daily: 1800, days: 7, vip: true, best: false }
-      ]
-    };
-    const FEED = [{ u: '97****7886', a: '₹3,500', t: 'Just now' }, { u: '96****7698', a: '₹500', t: 'Just now' }, { u: '98****2145', a: '₹1,350', t: '1m ago' }];
-    const SESSION_KEY = 'cargo_fleets_session_v1';
-    const emptyUser = (phone = null) => ({
-      fullName: '', phone, mobile: phone ? '+91 ' + phone : '', pass: '', bal: 0, totalRecharge: 0, totalWithdraw: 0,
-      refBy: '', refCnt: 0, refEarn: 0, lastBonusDay: '', activePlans: [],
-      bank: { holder: '', acc: '', ifsc: '', upi: '' }, createdAt: Date.now()
-    });
-    let mode = 'register', planGroup = 'std', activePanel = null, fi = 0, unsubUser = null, unsubTx = null, tgOffset = 0, tgBusy = false;
-    let db = emptyUser(localStorage.getItem(SESSION_KEY) || null);
-    let txList = [];
-    const seenCallbacks = new Set();
-
-    const todayKey = () => new Date().toISOString().slice(0, 10);
-    const daysBetween = (a, b) => Math.max(0, Math.floor((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000));
-    function formatTxTime(ts) {
-      if (!ts) return '';
-      return new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
-    }
-    function toast(m) {
-      const e = document.getElementById('toast');
-      e.textContent = m; e.classList.remove('hidden');
-      clearTimeout(window._t); window._t = setTimeout(() => e.classList.add('hidden'), 3200);
-    }
-
-    function playTone(notes) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        notes.forEach(n => {
-          const osc = ctx.createOscillator(), vol = ctx.createGain();
-          osc.type = n.type || 'triangle';
-          osc.frequency.setValueAtTime(n.freq, now + n.start);
-          vol.gain.setValueAtTime(0.0001, now + n.start);
-          vol.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.015);
-          vol.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
-          osc.connect(vol); vol.connect(ctx.destination);
-          osc.start(now + n.start); osc.stop(now + n.start + n.dur + 0.02);
-        });
-      } catch (_) {}
-    }
-    const playBonusSound = () => playTone([{ freq: 880, start: 0, dur: 0.14, gain: 0.13 }, { freq: 1174.66, start: 0.08, dur: 0.18, gain: 0.15 }, { freq: 1567.98, start: 0.16, dur: 0.3, gain: 0.13 }]);
-    const playSuccessSound = () => playTone([{ freq: 659.25, start: 0, dur: 0.12, gain: 0.09, type: 'sine' }, { freq: 987.77, start: 0.08, dur: 0.22, gain: 0.11, type: 'sine' }]);
-
-    function compressImage(file, maxW = 960, quality = 0.68) {
-      return new Promise((resolve) => {
-        if (!file || !file.type.startsWith('image/')) return resolve(file);
-        const img = new Image(), url = URL.createObjectURL(file);
-        const timer = setTimeout(() => { URL.revokeObjectURL(url); resolve(file); }, 2500);
-        img.onload = () => {
-          clearTimeout(timer); URL.revokeObjectURL(url);
-          const scale = Math.min(1, maxW / img.width);
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          c.toBlob((b) => resolve(b || file), 'image/jpeg', quality);
-        };
-        img.onerror = () => { clearTimeout(timer); URL.revokeObjectURL(url); resolve(file); };
-        img.src = url;
-      });
-    }
-
-    async function saveCloud() {
-      render();
-      if (!db.phone) return;
-      const patch = {
-        phone: db.phone,
-        mobile: '+91 ' + db.phone,
-        bal: Number(db.bal || 0),
-        totalRecharge: Number(db.totalRecharge || 0),
-        totalWithdraw: Number(db.totalWithdraw || 0),
-        refCnt: Number(db.refCnt || 0),
-        refEarn: Number(db.refEarn || 0),
-        lastBonusDay: db.lastBonusDay || '',
-        activePlans: Array.isArray(db.activePlans) ? db.activePlans : [],
-        bank: { holder: db.bank?.holder || '', acc: db.bank?.acc || '', ifsc: db.bank?.ifsc || '', upi: db.bank?.upi || '' },
-        updatedAt: Date.now()
-      };
-      if (db.fullName && db.fullName.trim()) patch.fullName = db.fullName.trim();
-      if (db.pass && db.pass.trim()) patch.pass = db.pass.trim();
-      if (db.refBy && db.refBy.trim()) patch.refBy = db.refBy.trim().toUpperCase();
-      await update(ref(rtdb, `users/${db.phone}`), patch);
-    }
-
-    function bindUserListeners(phone) {
-      if (unsubUser) unsubUser();
-      if (unsubTx) unsubTx();
-      unsubUser = onValue(ref(rtdb, `users/${phone}`), (snap) => {
-        if (!snap.exists()) {
-          localStorage.removeItem(SESSION_KEY);
-          if (unsubUser) { unsubUser(); unsubUser = null; }
-          if (unsubTx) { unsubTx(); unsubTx = null; }
-          db = emptyUser(null); txList = []; activePanel = null;
-          render(); toast('Account removed by admin'); return;
-        }
-        const inc = snap.val() || {};
-        db = {
-          ...emptyUser(phone), ...db, ...inc,
-          fullName: (inc.fullName && inc.fullName.trim()) ? inc.fullName.trim() : (db.fullName || ''),
-          pass: (inc.pass && inc.pass.trim()) ? inc.pass.trim() : (db.pass || ''),
-          bank: { ...emptyUser(phone).bank, ...(db.bank || {}), ...(inc.bank || {}) },
-          activePlans: Array.isArray(inc.activePlans) ? inc.activePlans : (Array.isArray(db.activePlans) ? db.activePlans : [])
-        };
-        processAutoDailyEarnings(false);
-        render();
-      });
-      unsubTx = onValue(ref(rtdb, 'requests'), (snap) => {
-        const raw = snap.val() || {};
-        txList = Object.entries(raw).map(([id, v]) => ({ id, ...v })).filter(x => x.phone === phone).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        renderTxHistory();
-      });
-    }
-
-    function setAuth(m) {
-      mode = m;
-      const isReg = m === 'register';
-      document.getElementById('tabReg').className = isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
-      document.getElementById('tabLog').className = !isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
-      document.getElementById('regNameWrap').classList.toggle('hidden', !isReg);
-      document.getElementById('regExtra').classList.toggle('hidden', !isReg);
-      document.getElementById('authName').required = isReg;
-      document.getElementById('authConfirmPass').required = isReg;
-      document.getElementById('authBtnText').textContent = isReg ? 'Register Account' : 'Login';
-    }
-    window.setAuth = setAuth;
-
-    window.authSubmit = async function(e) {
-      e.preventDefault();
-      try {
-        const fullName = document.getElementById('authName').value.trim();
-        const phone = document.getElementById('authPhone').value.trim();
-        const pass = document.getElementById('authPass').value.trim();
-        if (!/^[0-9]{10}$/.test(phone)) return toast('Enter 10-digit mobile number');
-
-        const userRef = ref(rtdb, `users/${phone}`);
-        const snap = await get(userRef);
-
-        if (mode === 'register') {
-          if (fullName.length < 2) return toast('Enter your full name');
-          if (pass !== document.getElementById('authConfirmPass').value.trim()) return toast('Passwords do not match');
-          if (snap.exists()) return toast('Number already registered. Please Login.');
-          const refBy = document.getElementById('authRef').value.trim().toUpperCase();
-          db = { ...emptyUser(phone), fullName, pass, refBy, createdAt: Date.now(), updatedAt: Date.now() };
-          await set(userRef, db);
-          localStorage.setItem(SESSION_KEY, phone);
-          bindUserListeners(phone);
-          sendAdminAlert({ type: 'signup', fullName, phone, refBy }).catch(() => {});
-          openNotice();
-        } else {
-          if (!snap.exists()) return toast('Account not found. Please Register.');
-          const cloudUser = snap.val();
-          if (cloudUser.pass !== pass) return toast('Wrong password');
-          db = {
-            ...emptyUser(phone), ...cloudUser,
-            fullName: (cloudUser.fullName && cloudUser.fullName.trim()) ? cloudUser.fullName.trim() : (fullName || ''),
-            pass: (cloudUser.pass && cloudUser.pass.trim()) ? cloudUser.pass.trim() : pass
-          };
-          await saveCloud();
-          localStorage.setItem(SESSION_KEY, phone);
-          bindUserListeners(phone);
-          processAutoDailyEarnings(true);
-          openNotice();
-        }
-      } catch (err) {
-        toast('Error: ' + (err?.message || 'Please check internet'));
-      }
-    };
-
-    window.logout = function() {
-      if (unsubUser) unsubUser();
-      if (unsubTx) unsubTx();
-      localStorage.removeItem(SESSION_KEY);
-      db = emptyUser(null); txList = []; activePanel = null;
-      render();
-    };
-      <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-    import { getDatabase, ref, set, get, update, onValue, push } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-
-    const CFG = {
       name: 'The Cargo Fleets', upis: ['ankush.collections@ptaxis'],
       waChannel: 'https://whatsapp.com/channel/0029Vb9uEU83GJOutyq6wH2m', csWa: 'https://wa.me/918416887195',
       firebase: { apiKey: 'AIzaSyCaZ9iikFolw78VhGsJoacuXvIomIvp_Tc', authDomain: 'the-cargo-fleets-f5c48.firebaseapp.com', databaseURL: 'https://the-cargo-fleets-f5c48-default-rtdb.firebaseio.com', projectId: 'the-cargo-fleets-f5c48' },
@@ -533,7 +321,7 @@
     const todayKey = () => new Date().toISOString().slice(0, 10);
     const daysBetween = (a, b) => Math.max(0, Math.floor((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000));
     const formatTxTime = (ts) => ts ? new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '';
-    const toast = (m) => { const e = document.getElementById('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => e.classList.add('hidden'), 3200); };
+    const toast = (m) => { const e = document.getElementById('toast'); if (!e) return; e.textContent = m; e.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => e.classList.add('hidden'), 3200); };
 
     function playTone(notes) {
       try {
@@ -607,35 +395,42 @@
 
     function setAuth(m) {
       mode = m; const isReg = m === 'register';
-      document.getElementById('tabReg').className = isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
-      document.getElementById('tabLog').className = !isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
-      document.getElementById('regNameWrap').classList.toggle('hidden', !isReg); document.getElementById('regExtra').classList.toggle('hidden', !isReg);
-      document.getElementById('authName').required = isReg; document.getElementById('authConfirmPass').required = isReg;
-      document.getElementById('authBtnText').textContent = isReg ? 'Register Account' : 'Login';
+      const rBtn = document.getElementById('tabReg'), lBtn = document.getElementById('tabLog');
+      if (rBtn) rBtn.className = isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
+      if (lBtn) lBtn.className = !isReg ? 'py-2.5 rounded-xl text-xs font-extrabold gold-btn' : 'py-2.5 rounded-xl text-xs font-bold tab-idle';
+      document.getElementById('regNameWrap')?.classList.toggle('hidden', !isReg);
+      document.getElementById('regExtra')?.classList.toggle('hidden', !isReg);
+      const nInp = document.getElementById('authName'), cInp = document.getElementById('authConfirmPass'), bTxt = document.getElementById('authBtnText');
+      if (nInp) nInp.required = isReg; if (cInp) cInp.required = isReg; if (bTxt) bTxt.textContent = isReg ? 'Register Account' : 'Login';
     }
     window.setAuth = setAuth;
 
     window.authSubmit = async function(e) {
       e.preventDefault();
+      const btn = document.getElementById('authBtnText');
+      if (btn) btn.disabled = true;
       try {
-        const fullName = document.getElementById('authName').value.trim(), phone = document.getElementById('authPhone').value.trim(), pass = document.getElementById('authPass').value.trim();
+        const fullName = (document.getElementById('authName')?.value || '').trim();
+        const phone = (document.getElementById('authPhone')?.value || '').trim();
+        const pass = (document.getElementById('authPass')?.value || '').trim();
         if (!/^[0-9]{10}$/.test(phone)) return toast('Enter 10-digit mobile number');
         const userRef = ref(rtdb, `users/${phone}`), snap = await get(userRef);
         if (mode === 'register') {
           if (fullName.length < 2) return toast('Enter your full name');
-          if (pass !== document.getElementById('authConfirmPass').value.trim()) return toast('Passwords do not match');
+          if (pass !== (document.getElementById('authConfirmPass')?.value || '').trim()) return toast('Passwords do not match');
           if (snap.exists()) return toast('Number already registered. Please Login.');
-          const refBy = document.getElementById('authRef').value.trim().toUpperCase();
+          const refBy = (document.getElementById('authRef')?.value || '').trim().toUpperCase();
           db = { ...emptyUser(phone), fullName, pass, refBy, createdAt: Date.now(), updatedAt: Date.now() };
           await set(userRef, db); localStorage.setItem(SESSION_KEY, phone); bindUserListeners(phone);
           sendAdminAlert({ type: 'signup', fullName, phone, refBy }).catch(() => {}); openNotice();
         } else {
           if (!snap.exists()) return toast('Account not found. Please Register.');
-          const cloudUser = snap.val(); if (cloudUser.pass !== pass) return toast('Wrong password');
+          const cloudUser = snap.val() || {}; if (cloudUser.pass !== pass) return toast('Wrong password');
           db = { ...emptyUser(phone), ...cloudUser, fullName: (cloudUser.fullName && cloudUser.fullName.trim()) ? cloudUser.fullName.trim() : (fullName || ''), pass: (cloudUser.pass && cloudUser.pass.trim()) ? cloudUser.pass.trim() : pass };
           await saveCloud(); localStorage.setItem(SESSION_KEY, phone); bindUserListeners(phone); processAutoDailyEarnings(true); openNotice();
         }
       } catch (err) { toast('Error: ' + (err?.message || 'Please check internet')); }
+      finally { if (btn) btn.disabled = false; }
     };
 
     window.logout = function() {
