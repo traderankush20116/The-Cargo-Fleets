@@ -263,6 +263,24 @@
       </div>
     </div>
 
+    <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="fleet-card rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-gold-400/35">
+        <div class="h-1 w-14 mx-auto rounded-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500"></div>
+        <div class="flex flex-col items-center text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl">📦</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">Plan Required</div>
+          <h3 class="text-lg font-black text-white leading-snug">Activate Any Plan</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Withdrawals unlock after activating any maritime fleet plan.
+          </p>
+        </div>
+        <div class="space-y-2 pt-1">
+          <button type="button" onclick="closePlanModal(); setPlanGroup('std'); switchTab('plans');" class="w-full py-3 rounded-xl gold-btn text-xs font-extrabold">View Plans</button>
+          <button type="button" onclick="closePlanModal()" class="w-full py-2.5 rounded-xl bg-[#0B172A] border border-slate-700 text-slate-300 text-xs font-bold">Close</button>
+        </div>
+      </div>
+    </div>
+
     <div id="vipModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="fleet-card rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-gold-400/35">
         <div class="h-1 w-14 mx-auto rounded-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500"></div>
@@ -410,9 +428,7 @@
       const btn = document.getElementById('authBtnText');
       if (btn) btn.disabled = true;
       try {
-        const fullName = (document.getElementById('authName')?.value || '').trim();
-        const phone = (document.getElementById('authPhone')?.value || '').trim();
-        const pass = (document.getElementById('authPass')?.value || '').trim();
+        const fullName = (document.getElementById('authName')?.value || '').trim(), phone = (document.getElementById('authPhone')?.value || '').trim(), pass = (document.getElementById('authPass')?.value || '').trim();
         if (!/^[0-9]{10}$/.test(phone)) return toast('Enter 10-digit mobile number');
         const userRef = ref(rtdb, `users/${phone}`), snap = await get(userRef);
         if (mode === 'register') {
@@ -500,7 +516,8 @@
     window.doWithdraw = async function() {
       const bank = { holder: document.getElementById('bankHolder').value.trim(), acc: document.getElementById('bankAcc').value.trim(), ifsc: document.getElementById('bankIfsc').value.trim().toUpperCase(), upi: document.getElementById('bankUpi').value.trim() };
       const amt = Number(document.getElementById('wdAmt').value || 0);
-      if (!db.activePlans.length) return toast('Activate any plan to enable withdrawals.'); if (!db.activePlans.some(p => p.vip)) { openVipModal(); return; }
+      if (!db.activePlans.length) { openPlanModal(); return; }
+      if (!db.activePlans.some(p => p.vip)) { openVipModal(); return; }
       if (!bank.acc && !bank.upi) return toast('Enter bank account or UPI ID'); if (amt < 200) return toast('Minimum withdrawal is ₹200'); if (amt > db.bal) return toast('Insufficient balance');
       const btn = document.getElementById('btnWithdraw'); btn.disabled = true; btn.textContent = 'Submitting...'; const prevBal = db.bal; let reqRef = null;
       try {
@@ -516,9 +533,10 @@
       if (credited > 0) { if (shouldSave) saveCloud(); toast(`₹${credited} auto-credited from active plan(s)`); }
     }
     window.openNotice = () => document.getElementById('noticeModal').classList.remove('hidden'); window.closeNotice = () => document.getElementById('noticeModal').classList.add('hidden');
+    window.openPlanModal = () => document.getElementById('planModal')?.classList.remove('hidden'); window.closePlanModal = () => document.getElementById('planModal')?.classList.add('hidden');
     window.openVipModal = () => document.getElementById('vipModal').classList.remove('hidden'); window.closeVipModal = () => document.getElementById('vipModal').classList.add('hidden');
     window.switchTab = (t) => { ['home', 'plans', 'team', 'account'].forEach(k => document.getElementById('view-' + k).classList.toggle('hidden', k !== t)); document.querySelectorAll('.nb').forEach(b => b.className = b.dataset.t === t ? 'nb flex flex-col items-center gap-0.5 text-[11px] font-bold text-gold-400' : 'nb flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-400'); renderPanelsSync(); };
-    window.toggleAccountPanel = (panel) => { if (panel === 'withdraw' && db.activePlans.length && !db.activePlans.some(p => p.vip)) { openVipModal(); return; } switchTab('account'); activePanel = activePanel === panel ? null : panel; renderPanelsSync(); if (activePanel === 'recharge') refreshQr(); };
+    window.toggleAccountPanel = (panel) => { if (panel === 'withdraw' && !db.activePlans.length) { openPlanModal(); return; } switchTab('account'); activePanel = activePanel === panel ? null : panel; renderPanelsSync(); if (activePanel === 'recharge') refreshQr(); };
     function renderPanelsSync() { const rOpen = activePanel === 'recharge', wOpen = activePanel === 'withdraw'; document.getElementById('accRecharge').classList.toggle('hidden', !rOpen); document.getElementById('accWithdraw').classList.toggle('hidden', !wOpen); document.getElementById('accPlansBox').classList.toggle('hidden', rOpen || wOpen); document.getElementById('accTxBox').classList.toggle('hidden', rOpen || wOpen); document.getElementById('accBtnRecharge').className = rOpen ? 'py-3 rounded-xl gold-btn text-xs font-extrabold' : 'py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold'; document.getElementById('accBtnWithdraw').className = wOpen ? 'py-3 rounded-xl gold-btn text-xs font-extrabold' : 'py-3 rounded-xl bg-[#10213A] border border-slate-700 text-white text-xs font-extrabold'; }
     window.setPlanGroup = (g) => { planGroup = g; renderPlans(); };
     window.claimDailyBonus = async () => { const td = todayKey(); if (db.lastBonusDay === td) return toast('Today ₹20 bonus already claimed'); db.lastBonusDay = td; db.bal += 20; playBonusSound(); await saveCloud(); toast('₹20 Daily Bonus added'); };
